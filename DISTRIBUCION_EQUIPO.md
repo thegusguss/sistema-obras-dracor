@@ -6,11 +6,10 @@ Rutas relativas a `src/main/java/pe/dracor/sgsao/` (Java) y `src/main/resources/
 
 | Integrante | Requerimientos |
 |---|---|
-| Oscar | RF-01, RF-10, RF-12, RF-18 |
-| Gustavo | RF-02, RF-09, RF-11, RF-16 |
-| Josh | RF-03, RF-08, RF-15, RF-19 |
-| Luis | RF-04, RF-06, RF-13, RF-17 |
-| Alessandro | RF-05, RF-07, RF-14, RF-20 |
+| Oscar | RF-01, RF-07, RF-10, RF-12, RF-18 |
+| Gustavo | RF-02, RF-05, RF-09, RF-11, RF-16 |
+| Josh | RF-03, RF-08, RF-14, RF-15, RF-19 |
+| Luis | RF-04, RF-06, RF-13, RF-17, RF-20 |
 
 ---
 
@@ -30,7 +29,7 @@ Sin esto nada compila. Es la "estructura" acordada por el grupo.
 
 ---
 
-## Oscar — RF-01, RF-10, RF-12, RF-18
+## Oscar — RF-01, RF-07, RF-10, RF-12, RF-18
 **RF-01 Iniciar y cerrar sesión**
 - `config/SecurityConfig.java`, `config/DracorUserDetailsService.java`
 - `service/IntentosLoginService.java`
@@ -53,7 +52,15 @@ Sin esto nada compila. Es la "estructura" acordada por el grupo.
 - `web/PanelController.java`
 - `templates/panel.html`
 
-## Gustavo — RF-02, RF-09, RF-11, RF-16
+**RF-07 Documentos**
+- `domain/Documento.java`
+- `repository/DocumentoRepository.java`
+- `service/DocumentoService.java` (`subir`, `anular`, `recurso`, `obligatoriosFaltantes`, consultas)
+- `service/AlmacenArchivos.java`
+- `web/DocumentoController.java` (rutas `/documentos/**`)
+- `templates/documentos/lista.html`
+
+## Gustavo — RF-02, RF-05, RF-09, RF-11, RF-16
 **RF-02 Usuarios y perfiles**
 - `domain/Usuario.java`, `domain/Rol.java`
 - `repository/UsuarioRepository.java`
@@ -80,7 +87,14 @@ Sin esto nada compila. Es la "estructura" acordada por el grupo.
 - `web/AlertaController.java`
 - `templates/alertas.html`
 
-## Josh — RF-03, RF-08, RF-15, RF-19
+**RF-05 Propuestas y cotizaciones**
+- `domain/Propuesta.java`, `domain/EstadoPropuesta.java`
+- `repository/PropuestaRepository.java`
+- `service/PropuestaService.java` (`guardar`, `cambiarEstado`, transiciones, consultas)
+- `web/PropuestaController.java`
+- `templates/propuestas/lista.html`, `form.html`, `detalle.html`
+
+## Josh — RF-03, RF-08, RF-14, RF-15, RF-19
 **RF-03 Clientes o entidades**
 - `domain/Cliente.java`, `domain/TipoCliente.java`
 - `repository/ClienteRepository.java`
@@ -108,7 +122,14 @@ Sin esto nada compila. Es la "estructura" acordada por el grupo.
 - `web/ReporteController.java` (rutas `/reportes` y `/reportes/obras/**`)
 - `templates/reportes/indice.html`, `templates/reportes/obras.html`, `templates/reportes/_tabla.html`
 
-## Luis — RF-04, RF-06, RF-13, RF-17
+**RF-14 Evidencias**
+- `domain/Evidencia.java`
+- `repository/EvidenciaRepository.java`
+- `service/EvidenciaService.java`
+- `web/EvidenciaController.java`
+- Sección de evidencias en `templates/obras/detalle.html`
+
+## Luis — RF-04, RF-06, RF-13, RF-17, RF-20
 **RF-04 Registrar requerimientos**
 - `domain/Requerimiento.java`, `domain/OrigenRequerimiento.java`
 - `repository/RequerimientoRepository.java`
@@ -134,44 +155,21 @@ Sin esto nada compila. Es la "estructura" acordada por el grupo.
 - En `service/DocumentoService.java`: método `tieneConformidad`
 - En `web/ObraController.java`: ruta `/obras/{id}/cerrar`
 
-## Alessandro — RF-05, RF-07, RF-14, RF-20
-**RF-05 Propuestas y cotizaciones**
-- `domain/Propuesta.java`, `domain/EstadoPropuesta.java`
-- `repository/PropuestaRepository.java`
-- `service/PropuestaService.java` (`guardar`, `cambiarEstado`, transiciones, consultas)
-- `web/PropuestaController.java`
-- `templates/propuestas/lista.html`, `form.html`, `detalle.html`
-
-**RF-07 Documentos**
-- `domain/Documento.java`
-- `repository/DocumentoRepository.java`
-- `service/DocumentoService.java` (`subir`, `anular`, `recurso`, `obligatoriosFaltantes`, consultas)
-- `service/AlmacenArchivos.java`
-- `web/DocumentoController.java` (rutas `/documentos/**`)
-- `templates/documentos/lista.html`
-
-**RF-14 Evidencias**
-- `domain/Evidencia.java`
-- `repository/EvidenciaRepository.java`
-- `service/EvidenciaService.java`
-- `web/EvidenciaController.java`
-- Sección de evidencias en `templates/obras/detalle.html`
+--
 
 **RF-20 Reportes de propuestas y documentos**
 - `service/ReporteService.java` (métodos `propuestas` y `documentos`)
 - En `web/ReporteController.java`: rutas `/reportes/propuestas/**` y `/reportes/documentos/**`
 - `templates/reportes/propuestas.html`, `templates/reportes/documentos.html`
 
----
-
 ## Archivos compartidos (varios integrantes tocan el mismo archivo)
 | Archivo | Integrantes |
 |---|---|
 | `ObraService.java` | Gustavo (RF-09), Oscar (RF-12), Luis (RF-17) |
-| `PropuestaService.java` / `PropuestaController.java` | Alessandro (RF-05), Luis (RF-06) |
-| `DocumentoService.java` / `DocumentoController.java` | Alessandro (RF-07), Josh (RF-08), Luis (RF-17) |
-| `ReporteService.java` / `ReporteController.java` | Josh (RF-19), Alessandro (RF-20) |
-| `obras/detalle.html` | Gustavo, Oscar, Luis, Alessandro |
+| `PropuestaService.java` / `PropuestaController.java` | Gustavo (RF-05), Luis (RF-06) |
+| `DocumentoService.java` / `DocumentoController.java` | Oscar (RF-07), Josh (RF-08), Luis (RF-17) |
+| `ReporteService.java` / `ReporteController.java` | Josh (RF-19), Luis (RF-20) |
+| `obras/detalle.html` | Gustavo, Oscar, Josh, Luis |
 | `SecurityConfig.java` | Oscar (cada uno agrega la regla de acceso de su módulo) |
 
 ---
@@ -185,6 +183,6 @@ Sin esto nada compila. Es la "estructura" acordada por el grupo.
    (ej.: `RF-03: registro y edición de clientes con RUC único`).
 5. Abre un **Pull Request** hacia `main`; otro integrante lo revisa y lo aprueba.
 6. Orden de subida (obligatorio, porque los archivos compartidos se completan por etapas):
-   **1 Gustavo → 2 Oscar → 3 Alessandro → 4 Josh → 5 Luis**.
+   **1 Gustavo → 2 Oscar → 3 Josh → 4 Luis**.
    Las carpetas de cada uno están en `ENTREGAS_POR_INTEGRANTE/`, cada una con su `LEEME_<NOMBRE>.md`.
-   El sistema compila completo cuando están unidas las 5 partes.
+   El sistema compila completo cuando están unidas las 4 partes.

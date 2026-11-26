@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{fragments/layout :: layout(~{::title}, 'reportes', ~{::section})}">
+<head><title>Reporte de documentos · DRACOR</title></head>
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h1 class="page-title">Reporte de documentos</h1>
+        <div class="d-flex gap-2">
+            <a class="btn btn-danger" th:href="@{/reportes/documentos/pdf(obraId=${obraId},propuestaId=${propuestaId})}"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+            <a class="btn btn-success" th:href="@{/reportes/documentos/excel(obraId=${obraId},propuestaId=${propuestaId})}"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+        </div>
+    </div>
+    <form class="row g-2 mb-3" method="get" th:action="@{/reportes/documentos}">
+        <div class="col-md-4"><select class="form-select" name="obraId" onchange="this.form.submit()">
+            <option value="">Todas las obras</option>
+            <option th:each="o : ${listaObras}" th:value="${o.id}" th:text="${o.codigo} + ' · ' + ${o.nombre}" th:selected="${o.id == obraId}">o</option></select></div>
+        <div class="col-md-4"><select class="form-select" name="propuestaId" onchange="this.form.submit()">
+            <option value="">Todas las propuestas</option>
+            <option th:each="p : ${listaPropuestas}" th:value="${p.id}" th:text="${p.codigo}" th:selected="${p.id == propuestaId}">p</option></select></div>
+    </form>
+    <div th:replace="~{reportes/_tabla :: tabla(${tabla})}"></div>
+</section>
+</body>
+</html>

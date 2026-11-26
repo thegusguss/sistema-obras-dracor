@@ -1,0 +1,197 @@
+package pe.dracor.sgsao.domain;
+
+import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
+
+@Entity
+@Table(name = "documentos")
+public class Documento {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "tipo_documento_id")
+    private TipoDocumento tipo;
+
+    @Column(nullable = false, length = 150)
+    private String nombre;
+
+    @Column(nullable = false, length = 200)
+    private String archivoOriginal;
+
+    @Column(nullable = false, length = 100)
+    private String archivoGuardado;
+
+    @Column(length = 120)
+    private String contentType;
+
+    private long tamano;
+
+    @ManyToOne(fetch = FetchType.EAGER, optional = true)
+    @JoinColumn(name = "requerimiento_id")
+    private Requerimiento requerimiento;
+
+    @ManyToOne(fetch = FetchType.EAGER, optional = true)
+    @JoinColumn(name = "propuesta_id")
+    private Propuesta propuesta;
+
+    @ManyToOne(fetch = FetchType.EAGER, optional = true)
+    @JoinColumn(name = "obra_id")
+    private Obra obra;
+
+    @ManyToOne(fetch = FetchType.EAGER, optional = true)
+    @JoinColumn(name = "subido_por_id")
+    private Usuario subidoPor;
+
+    private LocalDateTime fechaSubida = LocalDateTime.now();
+
+    private boolean anulado;
+
+    @Column(length = 400)
+    private String motivoAnulacion;
+
+    public Documento() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public TipoDocumento getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(TipoDocumento tipo) {
+        this.tipo = tipo;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public String getArchivoOriginal() {
+        return archivoOriginal;
+    }
+
+    public void setArchivoOriginal(String archivoOriginal) {
+        this.archivoOriginal = archivoOriginal;
+    }
+
+    public String getArchivoGuardado() {
+        return archivoGuardado;
+    }
+
+    public void setArchivoGuardado(String archivoGuardado) {
+        this.archivoGuardado = archivoGuardado;
+    }
+
+    public String getContentType() {
+        return contentType;
+    }
+
+    public void setContentType(String contentType) {
+        this.contentType = contentType;
+    }
+
+    public long getTamano() {
+        return tamano;
+    }
+
+    public void setTamano(long tamano) {
+        this.tamano = tamano;
+    }
+
+    public Requerimiento getRequerimiento() {
+        return requerimiento;
+    }
+
+    public void setRequerimiento(Requerimiento requerimiento) {
+        this.requerimiento = requerimiento;
+    }
+
+    public Propuesta getPropuesta() {
+        return propuesta;
+    }
+
+    public void setPropuesta(Propuesta propuesta) {
+        this.propuesta = propuesta;
+    }
+
+    public Obra getObra() {
+        return obra;
+    }
+
+    public void setObra(Obra obra) {
+        this.obra = obra;
+    }
+
+    public Usuario getSubidoPor() {
+        return subidoPor;
+    }
+
+    public void setSubidoPor(Usuario subidoPor) {
+        this.subidoPor = subidoPor;
+    }
+
+    public LocalDateTime getFechaSubida() {
+        return fechaSubida;
+    }
+
+    public void setFechaSubida(LocalDateTime fechaSubida) {
+        this.fechaSubida = fechaSubida;
+    }
+
+    public boolean isAnulado() {
+        return anulado;
+    }
+
+    public void setAnulado(boolean anulado) {
+        this.anulado = anulado;
+    }
+
+    public String getMotivoAnulacion() {
+        return motivoAnulacion;
+    }
+
+    public void setMotivoAnulacion(String motivoAnulacion) {
+        this.motivoAnulacion = motivoAnulacion;
+    }
+
+
+    public String getTamanoTexto() {
+        if (tamano < 1024) {
+            return tamano + " B";
+        }
+        if (tamano < 1024 * 1024) {
+            return (tamano / 1024) + " KB";
+        }
+        return String.format("%.1f MB", tamano / (1024.0 * 1024.0));
+    }
+
+    public String getAsociadoA() {
+        if (obra != null) {
+            return "Obra " + obra.getCodigo();
+        }
+        if (propuesta != null) {
+            return "Propuesta " + propuesta.getCodigo();
+        }
+        if (requerimiento != null) {
+            return "Requerimiento REQ-" + String.format("%04d", requerimiento.getId());
+        }
+        return "-";
+    }
+}

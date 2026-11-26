@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, 'documentos', ~{::section})}">
+<head><title>Documentos · DRACOR</title></head>
+<body>
+<section>
+    <h1 class="page-title">Documentos</h1>
+    <p class="page-sub">Registro general de documentos cargados. Para cargar uno nuevo, ingrese a la propuesta, requerimiento u obra correspondiente.</p>
+    <div class="card"><div class="table-responsive"><table class="table table-hover table-sm mb-0">
+        <thead><tr><th>Tipo</th><th>Nombre</th><th>Asociado a</th><th>Tamaño</th><th>Subido por</th><th>Fecha</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="d : ${documentos}" th:classappend="${d.anulado} ? 'anulado'">
+            <td th:text="${d.tipo.nombre}">t</td>
+            <td th:text="${d.nombre}">n</td>
+            <td th:text="${d.asociadoA}">a</td>
+            <td th:text="${d.tamanoTexto}">1 KB</td>
+            <td th:text="${d.subidoPor != null ? d.subidoPor.nombreCompleto : '—'}">u</td>
+            <td th:text="${#temporals.format(d.fechaSubida,'dd/MM/yyyy HH:mm')}">f</td>
+            <td><span class="badge" th:classappend="${d.anulado} ? 'text-bg-secondary' : 'text-bg-success'" th:text="${d.anulado} ? 'Anulado' : 'Vigente'">v</span></td>
+            <td class="text-end text-nowrap" th:unless="${d.anulado}">
+                <a class="btn btn-sm btn-outline-secondary" th:href="@{/documentos/{id}/descargar(id=${d.id})}"><i class="bi bi-download"></i></a>
+                <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal" th:attr="data-bs-target='#anular' + ${d.id}"><i class="bi bi-x-circle"></i></button>
+                <div class="modal fade text-start" th:id="'anular' + ${d.id}" tabindex="-1"><div class="modal-dialog"><form class="modal-content" th:action="@{/documentos/{id}/anular(id=${d.id})}" method="post">
+                    <div class="modal-header"><h5 class="modal-title">Anular documento</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                    <div class="modal-body"><p class="small text-muted">El documento no se elimina: queda anulado en el historial.</p>
+                        <label class="form-label req">Motivo</label><input class="form-control" name="motivo" required></div>
+                    <div class="modal-footer"><button class="btn btn-danger" type="submit">Anular</button></div>
+                </form></div></div>
+            </td>
+            <td th:if="${d.anulado}" th:text="${d.motivoAnulacion}" class="small text-muted"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(documentos)}"><td colspan="8" class="text-center text-muted py-4">No hay documentos.</td></tr>
+        </tbody></table></div></div>
+</section>
+</body>
+</html>

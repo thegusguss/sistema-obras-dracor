@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="tabla(t)" class="card">
+    <div class="card-header"><span th:text="${t.titulo}">Título</span> <span class="text-muted small ms-2" th:text="${t.subtitulo}"></span></div>
+    <div class="table-responsive"><table class="table table-sm table-hover mb-0">
+        <thead><tr><th th:each="c : ${t.cabeceras}" th:text="${c}">c</th></tr></thead>
+        <tbody>
+            <tr th:each="f : ${t.filas}"><td th:each="v : ${f}" th:text="${v}">v</td></tr>
+            <tr th:if="${#lists.isEmpty(t.filas)}"><td th:colspan="${#lists.size(t.cabeceras)}" class="text-center text-muted py-4">No hay datos para el filtro elegido.</td></tr>
+        </tbody></table></div>
+    <div class="card-footer bg-white text-muted small"><span th:text="${#lists.size(t.filas)}">0</span> registro(s)</div>
+</div>
+</body></html>

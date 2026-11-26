@@ -1,6 +1,7 @@
 package pe.dracor.sgsao.web;
 
 import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -98,6 +99,7 @@ public class ObraController {
         model.addAttribute("historial", historial.deObra(id));
         model.addAttribute("tipos", documentos.tiposActivos());
         model.addAttribute("siguientes", service.siguientesEstados(o));
+        model.addAttribute("pendientesCierre", service.pendientesDeCierre(id));
         model.addAttribute("responsables", usuarios.activos());
         model.addAttribute("hoy", LocalDate.now());
         return "obras/detalle";
@@ -108,6 +110,19 @@ public class ObraController {
         try {
             service.cambiarEstado(id, nuevo);
             ra.addFlashAttribute("ok", "La obra pasó a «" + nuevo.getEtiqueta() + "».");
+        } catch (ReglaNegocioException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/obras/" + id;
+    }
+
+    @PostMapping("/{id}/cerrar")
+    public String cerrar(@PathVariable Long id,
+                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaTermino,
+                         @RequestParam(required = false) String observacion, RedirectAttributes ra) {
+        try {
+            service.cerrar(id, fechaTermino, observacion);
+            ra.addFlashAttribute("ok", "La obra fue cerrada formalmente.");
         } catch (ReglaNegocioException e) {
             ra.addFlashAttribute("error", e.getMessage());
         }

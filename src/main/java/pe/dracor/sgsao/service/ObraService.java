@@ -238,6 +238,17 @@ public class ObraService {
                 "La obra " + o.getCodigo() + " pasó de «" + anterior.getEtiqueta() + "» a «" + nuevo.getEtiqueta() + "».");
     }
 
+    // ------------------------------------------------------------------ RF-17 / RN-16
+    @Transactional(readOnly = true)
+    public List<String> pendientesDeCierre(Long obraId) {
+        Obra o = obtener(obraId);
+        List<String> pend = pendientesDeActividades(o);
+        if (o.isRequiereConformidad() && !documentos.tieneConformidad(o.getId())) {
+            pend.add("falta adjuntar el documento de conformidad");
+        }
+        return pend;
+    }
+
     private List<String> pendientesDeActividades(Obra o) {
         List<String> pend = new ArrayList<>();
         List<Actividad> acts = actividades.findByObraIdOrderByFechaInicioAscIdAsc(o.getId());
@@ -254,6 +265,34 @@ public class ObraService {
             pend.add(sin + " actividad(es) sin terminar ni justificar");
         }
         return pend;
+    }
+
+    @Transactional
+    public Obra cerrar(Long id, LocalDate fechaTermino, String observacion) {
+        Obra o = obtener(id);
+        if (o.getEstado() != EstadoObra.FINALIZADA && o.getEstado() != EstadoObra.EN_EJECUCION) {
+            throw new ReglaNegocioException("Solo se puede cerrar una obra en ejecución o finalizada.");
+        }
+        if (fechaTermino == null) {
+            throw new ReglaNegocioException("Ingrese la fecha de término de la obra.");
+        }
+        if (fechaTermino.isBefore(o.getFechaInicio())) {
+            throw new ReglaNegocioException("La fecha de término no puede ser anterior al inicio de la obra.");
+        }
+        if (fechaTermino.isAfter(LocalDate.now())) {
+            throw new ReglaNegocioException("La fecha de término no puede ser futura.");
+        }
+        List<String> pend = pendientesDeCierre(id);
+        if (!pend.isEmpty()) {
+            throw new ReglaNegocioException("No se puede cerrar la obra: " + String.join("; ", pend) + ".");
+        }
+        o.setEstado(EstadoObra.CERRADA);
+        o.setFechaTermino(fechaTermino);
+        o.setObservacionCierre(observacion == null || observacion.isBlank() ? null : observacion.trim());
+        repo.save(o);
+        historial.registrar("Obra", o.getId(), o.getId(), "CIERRE",
+                "Se cerró la obra " + o.getCodigo() + " con fecha de término " + fechaTermino + ".");
+        return o;
     }
 
     // ------------------------------------------------------------------ estado automatico

@@ -183,4 +183,9 @@ public class DocumentoService {
         }
         return faltan;
     }
+
+    @Transactional(readOnly = true)
+    public boolean tieneConformidad(Long obraId) {
+        return repo.existsByObraIdAndTipoConformidadTrueAndAnuladoFalse(obraId);
+    }
 }

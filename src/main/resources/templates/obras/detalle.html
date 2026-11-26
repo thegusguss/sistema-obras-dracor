@@ -30,8 +30,10 @@
 
     <ul class="nav nav-tabs mb-3" role="tablist">
         <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#t-act" type="button">Actividades</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-inc" type="button">Incidencias <span class="badge text-bg-secondary" th:text="${#lists.size(incidencias)}">0</span></button></li>
         <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-evi" type="button">Evidencias <span class="badge text-bg-secondary" th:text="${#lists.size(evidencias)}">0</span></button></li>
         <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-doc" type="button">Documentos <span class="badge text-bg-secondary" th:text="${#lists.size(documentos)}">0</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-cie" type="button">Cierre</button></li>
         <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-his" type="button">Historial</button></li>
     </ul>
 
@@ -67,6 +69,49 @@
                 </td>
             </tr>
             <tr th:if="${#lists.isEmpty(actividades)}"><td colspan="8" class="text-center text-muted py-4">Aún no hay actividades registradas.</td></tr>
+            </tbody></table></div></div>
+    </div>
+
+    <!-- INCIDENCIAS -->
+    <div class="tab-pane fade" id="t-inc">
+        <div class="card mb-3" th:if="${obra.estado.name() != 'CERRADA'}" sec:authorize="hasAnyRole('ADMINISTRADOR','JEFE_PROYECTO','SUPERVISOR')">
+            <div class="card-header">Registrar incidencia</div>
+            <form class="card-body row g-2" th:action="@{/incidencias/registrar}" method="post">
+                <input type="hidden" name="obraId" th:value="${obra.id}">
+                <div class="col-md-3"><label class="form-label req">Tipo</label><select class="form-select form-select-sm" name="tipo" required>
+                    <option value="">Seleccione…</option>
+                    <option th:each="t : ${T(pe.dracor.sgsao.domain.TipoIncidencia).values()}" th:value="${t}" th:text="${t.etiqueta}">t</option></select></div>
+                <div class="col-md-3"><label class="form-label">Fecha</label><input class="form-control form-control-sm" type="date" name="fecha" th:value="${hoy}"></div>
+                <div class="col-md-3"><label class="form-label">Responsable</label><select class="form-select form-select-sm" name="responsable.id">
+                    <option value="">Sin asignar</option>
+                    <option th:each="u : ${responsables}" th:value="${u.id}" th:text="${u.nombreCompleto}">u</option></select></div>
+                <div class="col-md-12"><label class="form-label req">Descripción</label><textarea class="form-control form-control-sm" name="descripcion" rows="2" required></textarea></div>
+                <div class="col-12"><button class="btn btn-sm btn-dracor" type="submit"><i class="bi bi-plus-lg"></i> Registrar incidencia</button></div>
+            </form>
+        </div>
+        <div class="card"><div class="table-responsive"><table class="table table-sm mb-0">
+            <thead><tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th>Responsable</th><th>Estado</th><th>Solución</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="i : ${incidencias}">
+                <td th:text="${#temporals.format(i.fecha,'dd/MM/yyyy')}">f</td>
+                <td th:text="${i.tipo.etiqueta}">t</td>
+                <td th:text="${i.descripcion}">d</td>
+                <td th:text="${i.responsable != null ? i.responsable.nombreCompleto : '—'}">r</td>
+                <td><span class="badge" th:classappend="${i.estado.name() == 'ABIERTA'} ? 'text-bg-warning' : 'text-bg-success'" th:text="${i.estado.etiqueta}">e</span></td>
+                <td th:text="${i.solucion}">s</td>
+                <td class="text-end">
+                    <span th:if="${i.estado.name() == 'ABIERTA' and obra.estado.name() != 'CERRADA'}" sec:authorize="hasAnyRole('ADMINISTRADOR','JEFE_PROYECTO','SUPERVISOR')">
+                    <button class="btn btn-sm btn-outline-success" type="button" data-bs-toggle="modal" th:attr="data-bs-target='#res' + ${i.id}">Resolver</button>
+                    <div class="modal fade text-start" th:id="'res' + ${i.id}" tabindex="-1"><div class="modal-dialog"><form class="modal-content" th:action="@{/incidencias/{id}/resolver(id=${i.id})}" method="post">
+                        <input type="hidden" name="obraId" th:value="${obra.id}">
+                        <div class="modal-header"><h5 class="modal-title">Resolver incidencia</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                        <div class="modal-body"><label class="form-label">Fecha</label><input class="form-control mb-2" type="date" name="fecha" th:value="${hoy}">
+                            <label class="form-label req">Solución aplicada</label><textarea class="form-control" name="solucion" rows="3" required></textarea></div>
+                        <div class="modal-footer"><button class="btn btn-success" type="submit">Resolver</button></div></form></div></div>
+                    </span>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(incidencias)}"><td colspan="7" class="text-center text-muted py-4">Sin incidencias registradas.</td></tr>
             </tbody></table></div></div>
     </div>
 
@@ -134,6 +179,28 @@
             </tr>
             <tr th:if="${#lists.isEmpty(documentos)}"><td colspan="5" class="text-muted text-center py-3">Sin documentos.</td></tr>
         </tbody></table></div>
+    </div>
+
+    <!-- CIERRE -->
+    <div class="tab-pane fade" id="t-cie">
+        <div class="card"><div class="card-body">
+            <div th:if="${obra.estado.name() == 'CERRADA'}">
+                <div class="alert alert-success"><i class="bi bi-lock me-1"></i> La obra fue cerrada el <strong th:text="${#temporals.format(obra.fechaTermino,'dd/MM/yyyy')}">fecha</strong>.</div>
+                <p class="mb-0" th:if="${obra.observacionCierre}"><strong>Observación de cierre:</strong> <span th:text="${obra.observacionCierre}"></span></p>
+            </div>
+            <div th:unless="${obra.estado.name() == 'CERRADA'}">
+                <h6>Requisitos para el cierre formal</h6>
+                <ul class="mb-3" th:if="${!#lists.isEmpty(pendientesCierre)}">
+                    <li class="text-danger" th:each="p : ${pendientesCierre}" th:text="${p}">pendiente</li>
+                </ul>
+                <div class="alert alert-success" th:if="${#lists.isEmpty(pendientesCierre)}"><i class="bi bi-check-circle me-1"></i> La obra cumple los requisitos para cerrarse.</div>
+                <form class="row g-2" th:action="@{/obras/{id}/cerrar(id=${obra.id})}" method="post" sec:authorize="hasAnyRole('ADMINISTRADOR','JEFE_PROYECTO')">
+                    <div class="col-md-3"><label class="form-label">Fecha de término</label><input class="form-control" type="date" name="fechaTermino" th:value="${hoy}"></div>
+                    <div class="col-md-9"><label class="form-label">Observación de cierre</label><input class="form-control" name="observacion" maxlength="300"></div>
+                    <div class="col-12"><button class="btn btn-dracor" type="submit" th:disabled="${!#lists.isEmpty(pendientesCierre)}"><i class="bi bi-lock"></i> Cerrar obra</button></div>
+                </form>
+            </div>
+        </div></div>
     </div>
 
     <!-- HISTORIAL -->

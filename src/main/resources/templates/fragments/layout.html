@@ -25,7 +25,7 @@
 
     <div class="sys">Documentación</div>
     <a class="nav-link" th:classappend="${menu == 'documentos'} ? 'active'" th:href="@{/documentos}" sec:authorize="hasAnyRole('ADMINISTRADOR','JEFE_PROYECTO','ADMINISTRATIVO','SUPERVISOR')"><i class="bi bi-folder2-open"></i> Documentos</a>
-    <a class="nav-link" th:classappend="${menu == 'reportes'} ? 'active'" th:href="@{/reportes}" sec:authorize="hasAnyRole('ADMINISTRADOR','JEFE_PROYECTO','ADMINISTRATIVO')"><i class="bi bi-bar-chart-line"></i> Reportes</a>
+    <a class="nav-link" th:classappend="${menu == 'reportes'} ? 'active'" th:href="@{/reportes}" sec:authorize="hasAnyRole('ADMINISTRADOR','JEFE_PROYECTO','ADMINISTRATIVO','SUPERVISOR')"><i class="bi bi-bar-chart-line"></i> Reportes</a>
 
     <div class="sys" sec:authorize="hasAnyRole('ADMINISTRADOR','JEFE_PROYECTO')">Administración</div>
     <a class="nav-link" th:classappend="${menu == 'usuarios'} ? 'active'" th:href="@{/usuarios}" sec:authorize="hasRole('ADMINISTRADOR')"><i class="bi bi-person-gear"></i> Usuarios y perfiles</a>

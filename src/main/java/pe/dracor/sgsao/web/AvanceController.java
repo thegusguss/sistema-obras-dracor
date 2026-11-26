@@ -38,7 +38,7 @@ public class AvanceController {
     }
 
     @PostMapping("/actividad/{id}")
-    public String registrar(@PathVariable Long id, @RequestParam Integer porcentaje,
+    public String registrar(@PathVariable Long id, @RequestParam(required = false) Integer porcentaje,
                             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
                             @RequestParam(required = false) String observacion,
                             @RequestParam(required = false) String motivoRetroceso,

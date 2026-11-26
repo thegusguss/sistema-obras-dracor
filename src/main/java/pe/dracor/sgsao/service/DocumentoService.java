@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import pe.dracor.sgsao.domain.Documento;
+import pe.dracor.sgsao.domain.EstadoObra;
+import pe.dracor.sgsao.domain.Obra;
 import pe.dracor.sgsao.domain.TipoDocumento;
 import pe.dracor.sgsao.repository.DocumentoRepository;
 import pe.dracor.sgsao.repository.ObraRepository;
@@ -127,6 +129,15 @@ public class DocumentoService {
             throw new ReglaNegocioException("El documento debe asociarse a un requerimiento, una propuesta o una obra.");
         }
         TipoDocumento tipo = obtenerTipo(tipoId);
+        if (!tipo.isActivo()) {
+            throw new ReglaNegocioException("El tipo documental «" + tipo.getNombre() + "» está desactivado.");
+        }
+        if (obraId != null) {
+            Obra obra = obras.findById(obraId).orElseThrow(() -> new ReglaNegocioException("La obra no existe."));
+            if (obra.getEstado() == EstadoObra.CERRADA) {
+                throw new ReglaNegocioException("La obra está cerrada: no se pueden adjuntar documentos.");
+            }
+        }
         AlmacenArchivos.Guardado g = almacen.guardar(archivo);
         Documento d = new Documento();
         d.setTipo(tipo);
@@ -161,6 +172,12 @@ public class DocumentoService {
             throw new ReglaNegocioException("Indique el motivo de la anulación.");
         }
         Documento d = obtener(id);
+        if (d.isAnulado()) {
+            throw new ReglaNegocioException("El documento ya está anulado.");
+        }
+        if (d.getObra() != null && d.getObra().getEstado() == EstadoObra.CERRADA) {
+            throw new ReglaNegocioException("La obra está cerrada: sus documentos no se pueden anular.");
+        }
         d.setAnulado(true);
         d.setMotivoAnulacion(motivo.trim());
         repo.save(d);

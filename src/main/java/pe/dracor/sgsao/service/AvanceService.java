@@ -8,6 +8,8 @@ import org.springframework.transaction.annotation.Transactional;
 import pe.dracor.sgsao.domain.Actividad;
 import pe.dracor.sgsao.domain.AvanceActividad;
 import pe.dracor.sgsao.domain.EstadoObra;
+import pe.dracor.sgsao.domain.Rol;
+import pe.dracor.sgsao.domain.Usuario;
 import pe.dracor.sgsao.repository.ActividadRepository;
 import pe.dracor.sgsao.repository.AvanceActividadRepository;
 
@@ -47,6 +49,17 @@ public class AvanceService {
         if (estadoObra == EstadoObra.PARALIZADA) {
             throw new ReglaNegocioException("La obra está paralizada. Reanúdela para registrar avances.");
         }
+        // Perfil Supervisor (SRS, tabla 14): registra el avance solo de las actividades a su cargo
+        Usuario yo = actual.get();
+        if (yo != null && yo.tieneRol(Rol.SUPERVISOR) && !yo.tieneRol(Rol.ADMINISTRADOR)
+                && !yo.tieneRol(Rol.JEFE_PROYECTO)
+                && (a.getResponsable() == null || !a.getResponsable().getId().equals(yo.getId()))) {
+            throw new ReglaNegocioException("Solo puede registrar el avance de las actividades de las que es responsable.");
+        }
+        if (fecha != null && fecha.isBefore(a.getFechaInicio())) {
+            throw new ReglaNegocioException("La fecha del avance no puede ser anterior al inicio de la actividad ("
+                    + a.getFechaInicio() + ").");
+        }
         if (porcentaje == null || porcentaje < 0 || porcentaje > 100) {
             throw new ReglaNegocioException("El porcentaje de avance debe ser un número entero entre 0 y 100.");
         }
@@ -68,7 +81,7 @@ public class AvanceService {
         av.setFecha(f);
         av.setObservacion(observacion == null || observacion.isBlank() ? null : observacion.trim());
         av.setMotivoRetroceso(porcentaje < anterior ? motivoRetroceso.trim() : null);
-        av.setUsuario(actual.get());
+        av.setUsuario(yo);
         av = repo.save(av);
 
         a.setAvance(porcentaje);

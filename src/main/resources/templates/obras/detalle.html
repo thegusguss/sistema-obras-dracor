@@ -55,7 +55,7 @@
                 <td><div th:replace="~{fragments/ui :: barra(${a.avance}, ${a.avance >= 100} ? 'success' : 'primary')}"></div></td>
                 <td th:text="${a.estadoTexto}">e</td>
                 <td class="text-end text-nowrap">
-                    <a class="btn btn-sm btn-navy" th:if="${obra.estado.name() != 'CERRADA'}" sec:authorize="hasAnyRole('ADMINISTRADOR','JEFE_PROYECTO','SUPERVISOR')" th:href="@{/avances/actividad/{id}(id=${a.id})}" title="Registrar avance"><i class="bi bi-graph-up-arrow"></i></a>
+                    <a class="btn btn-sm btn-navy" th:if="${obra.estado.name() != 'CERRADA' and (#authorization.expression('hasAnyRole(''ADMINISTRADOR'',''JEFE_PROYECTO'')') or (a.responsable != null and yo != null and a.responsable.id == yo.id))}" sec:authorize="hasAnyRole('ADMINISTRADOR','JEFE_PROYECTO','SUPERVISOR')" th:href="@{/avances/actividad/{id}(id=${a.id})}" title="Registrar avance"><i class="bi bi-graph-up-arrow"></i></a>
                     <span sec:authorize="hasAnyRole('ADMINISTRADOR','JEFE_PROYECTO')" th:if="${obra.estado.name() != 'CERRADA'}">
                         <a class="btn btn-sm btn-outline-primary" th:href="@{/actividades/{id}/editar(id=${a.id})}" title="Editar"><i class="bi bi-pencil"></i></a>
                         <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="modal" th:attr="data-bs-target='#just' + ${a.id}" title="Justificar"><i class="bi bi-chat-square-text"></i></button>
@@ -117,7 +117,7 @@
 
     <!-- EVIDENCIAS -->
     <div class="tab-pane fade" id="t-evi">
-        <div class="card mb-3" th:if="${obra.estado.name() != 'CERRADA'}" sec:authorize="hasAnyRole('ADMINISTRADOR','JEFE_PROYECTO','SUPERVISOR')">
+        <div class="card mb-3" th:if="${obra.estado.name() != 'CERRADA'}" sec:authorize="hasAnyRole('ADMINISTRADOR','JEFE_PROYECTO','SUPERVISOR','ADMINISTRATIVO')">
             <div class="card-header">Cargar evidencia (fotos, planos, actas)</div>
             <form class="card-body row g-2" th:action="@{/evidencias/subir}" method="post" enctype="multipart/form-data">
                 <input type="hidden" name="obraId" th:value="${obra.id}">

@@ -40,9 +40,13 @@ public class SecurityConfig {
                 .requestMatchers("/clientes/**", "/requerimientos/**", "/propuestas/**").hasAnyRole(ADM, ADT, JEF)
                 .requestMatchers("/obras/nueva", "/obras/guardar", "/obras/*/editar", "/obras/*/cerrar",
                         "/obras/*/estado", "/actividades/**").hasAnyRole(ADM, JEF)
-                .requestMatchers("/avances/**", "/incidencias/**", "/evidencias/**").hasAnyRole(ADM, JEF, SUP)
+                .requestMatchers("/avances/**", "/incidencias/**").hasAnyRole(ADM, JEF, SUP)
+                // CU-14: todos los perfiles adjuntan evidencias
+                .requestMatchers("/evidencias/**").hasAnyRole(ADM, JEF, SUP, ADT)
                 .requestMatchers("/documentos/**").hasAnyRole(ADM, ADT, JEF, SUP)
-                .requestMatchers("/reportes/obras/**").hasAnyRole(ADM, JEF)
+                // CU-19: el supervisor tambien consulta los reportes de obras; CU-20 no lo incluye
+                .requestMatchers("/reportes").hasAnyRole(ADM, ADT, JEF, SUP)
+                .requestMatchers("/reportes/obras", "/reportes/obras/**").hasAnyRole(ADM, JEF, SUP)
                 .requestMatchers("/reportes/**").hasAnyRole(ADM, ADT, JEF)
                 .anyRequest().authenticated())
             .formLogin(form -> form

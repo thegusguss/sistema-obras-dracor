@@ -112,17 +112,34 @@ public class DocumentoController {
         return "redirect:/tipos-documento";
     }
 
-    static ResponseEntity<Resource> respuesta(Resource r, String nombre, String contentType) {
-        MediaType tipo;
-        try {
-            tipo = contentType == null ? MediaType.APPLICATION_OCTET_STREAM : MediaType.parseMediaType(contentType);
-        } catch (Exception e) {
-            tipo = MediaType.APPLICATION_OCTET_STREAM;
-        }
+    /**
+     * El tipo de contenido se deduce de la extension (ya validada al subir) y no del que envio el navegador,
+     * para que un archivo no pueda servirse como HTML o script. Solo PDF e imagenes se muestran en linea.
+     */
+    static ResponseEntity<Resource> respuesta(Resource r, String nombre, String contentTypeIgnorado) {
+        MediaType tipo = tipoPorExtension(nombre);
+        boolean enLinea = tipo.equals(MediaType.APPLICATION_PDF) || "image".equals(tipo.getType());
+        ContentDisposition disp = (enLinea ? ContentDisposition.inline() : ContentDisposition.attachment())
+                .filename(nombre, StandardCharsets.UTF_8).build();
         return ResponseEntity.ok()
                 .contentType(tipo)
-                .header(HttpHeaders.CONTENT_DISPOSITION,
-                        ContentDisposition.inline().filename(nombre, StandardCharsets.UTF_8).build().toString())
+                .header(HttpHeaders.CONTENT_DISPOSITION, disp.toString())
+                .header("X-Content-Type-Options", "nosniff")
                 .body(r);
+    }
+
+    static MediaType tipoPorExtension(String nombre) {
+        String n = nombre == null ? "" : nombre.toLowerCase(java.util.Locale.ROOT);
+        String ext = n.contains(".") ? n.substring(n.lastIndexOf('.') + 1) : "";
+        return switch (ext) {
+            case "pdf" -> MediaType.APPLICATION_PDF;
+            case "jpg", "jpeg" -> MediaType.IMAGE_JPEG;
+            case "png" -> MediaType.IMAGE_PNG;
+            case "doc" -> MediaType.parseMediaType("application/msword");
+            case "docx" -> MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+            case "xls" -> MediaType.parseMediaType("application/vnd.ms-excel");
+            case "xlsx" -> MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            default -> MediaType.APPLICATION_OCTET_STREAM;
+        };
     }
 }

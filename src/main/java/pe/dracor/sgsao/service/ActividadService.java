@@ -103,6 +103,9 @@ public class ActividadService {
         if (a.getObra().getEstado() == EstadoObra.CERRADA) {
             throw new ReglaNegocioException("La obra está cerrada: no se pueden modificar sus actividades.");
         }
+        if (responsableId == null) {
+            throw new ReglaNegocioException("Seleccione el nuevo responsable de la actividad.");
+        }
         Usuario nuevo = usuarios.findById(responsableId)
                 .orElseThrow(() -> new ReglaNegocioException("El responsable no existe."));
         if (!nuevo.isActivo()) {

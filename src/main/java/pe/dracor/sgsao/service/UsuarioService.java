@@ -69,6 +69,11 @@ public class UsuarioService {
             throw new ReglaNegocioException("La contraseña debe tener al menos 8 caracteres.");
         }
         Usuario u = nuevo ? new Usuario() : obtener(form.getId());
+        Usuario yo = actual.get();
+        if (!nuevo && yo != null && yo.getId().equals(u.getId()) && u.tieneRol(Rol.ADMINISTRADOR)
+                && !roles.contains(Rol.ADMINISTRADOR)) {
+            throw new ReglaNegocioException("No puede quitarse a sí mismo el perfil de Administrador.");
+        }
         u.setNombres(form.getNombres().trim());
         u.setApellidos(form.getApellidos().trim());
         u.setDni(blank(form.getDni()) ? null : form.getDni().trim());

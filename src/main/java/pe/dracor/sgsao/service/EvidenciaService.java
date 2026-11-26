@@ -100,6 +100,12 @@ public class EvidenciaService {
             throw new ReglaNegocioException("Indique el motivo de la anulación.");
         }
         Evidencia e = obtener(id);
+        if (e.isAnulada()) {
+            throw new ReglaNegocioException("La evidencia ya está anulada.");
+        }
+        if (e.getObra().getEstado() == EstadoObra.CERRADA) {
+            throw new ReglaNegocioException("La obra está cerrada: sus evidencias no se pueden anular.");
+        }
         e.setAnulada(true);
         e.setMotivoAnulacion(motivo.trim());
         repo.save(e);

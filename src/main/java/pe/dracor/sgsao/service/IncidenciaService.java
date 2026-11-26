@@ -74,6 +74,9 @@ public class IncidenciaService {
     @Transactional
     public void resolver(Long id, String solucion, LocalDate fecha) {
         Incidencia i = obtener(id);
+        if (i.getObra().getEstado() == EstadoObra.CERRADA) {
+            throw new ReglaNegocioException("La obra está cerrada: no se pueden modificar sus incidencias.");
+        }
         if (i.getEstado() == EstadoIncidencia.RESUELTA) {
             throw new ReglaNegocioException("La incidencia ya está resuelta.");
         }
@@ -83,6 +86,9 @@ public class IncidenciaService {
         LocalDate f = fecha == null ? LocalDate.now() : fecha;
         if (f.isBefore(i.getFecha())) {
             throw new ReglaNegocioException("La fecha de resolución no puede ser anterior a la de la incidencia.");
+        }
+        if (f.isAfter(LocalDate.now())) {
+            throw new ReglaNegocioException("La fecha de resolución no puede ser futura.");
         }
         i.setEstado(EstadoIncidencia.RESUELTA);
         i.setSolucion(solucion.trim());

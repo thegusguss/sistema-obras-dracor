@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- RF-20: reporte de propuestas (vista previa, PDF y Excel) | ReporteService.propuestas -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{fragments/layout :: layout(~{::title}, 'reportes', ~{::section})}">
+<head><title>Reporte de propuestas · DRACOR</title></head>
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h1 class="page-title">Reporte de propuestas</h1>
+        <div class="d-flex gap-2">
+            <a class="btn btn-danger" th:href="@{/reportes/propuestas/pdf(estado=${estado})}"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+            <a class="btn btn-success" th:href="@{/reportes/propuestas/excel(estado=${estado})}"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+        </div>
+    </div>
+    <form class="row g-2 mb-3" method="get" th:action="@{/reportes/propuestas}">
+        <div class="col-md-4"><select class="form-select" name="estado" onchange="this.form.submit()">
+            <option value="">Todos los estados</option>
+            <option th:each="e : ${estados}" th:value="${e}" th:text="${e.etiqueta}" th:selected="${e == estado}">e</option></select></div>
+    </form>
+    <div th:replace="~{reportes/_tabla :: tabla(${tabla})}"></div>
+</section>
+</body>
+</html>

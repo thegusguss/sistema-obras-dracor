@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- RF-05: lista de propuestas con filtro por estado | PropuestaController -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, 'propuestas', ~{::section})}">
+<head><title>Propuestas · DRACOR</title></head>
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div><h1 class="page-title">Propuestas y cotizaciones</h1><p class="page-sub mb-0">Seguimiento de las propuestas enviadas a los clientes.</p></div>
+        <a class="btn btn-dracor" th:href="@{/propuestas/nueva}"><i class="bi bi-plus-lg"></i> Nueva propuesta</a>
+    </div>
+    <form class="row g-2 mb-3" method="get" th:action="@{/propuestas}">
+        <div class="col-md-3"><select class="form-select" name="estado" onchange="this.form.submit()">
+            <option value="">Todos los estados</option>
+            <option th:each="e : ${estados}" th:value="${e}" th:text="${e.etiqueta}" th:selected="${e == estado}">e</option></select></div>
+    </form>
+    <div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+        <thead><tr><th>Código</th><th>Cliente</th><th>Requerimiento</th><th class="text-end">Monto</th><th>Envío</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${propuestas}">
+            <td class="fw-semibold" th:text="${p.codigo}">PRO-0001</td>
+            <td th:text="${p.requerimiento.cliente.razonSocial}">c</td>
+            <td th:text="'N.º ' + ${p.requerimiento.id}">r</td>
+            <td class="text-end" th:text="'S/ ' + ${#numbers.formatDecimal(p.monto,1,'COMMA',2,'POINT')}">m</td>
+            <td th:text="${#temporals.format(p.fechaEnvio,'dd/MM/yyyy')}">f</td>
+            <td><span class="badge text-bg-secondary" th:text="${p.estado.etiqueta}">e</span></td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" th:href="@{/propuestas/{id}(id=${p.id})}">Abrir</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(propuestas)}"><td colspan="7" class="text-center text-muted py-4">No hay propuestas.</td></tr>
+        </tbody></table></div></div>
+</section>
+</body>
+</html>

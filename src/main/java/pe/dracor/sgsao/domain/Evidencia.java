@@ -7,53 +7,61 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
-@Entity
-@Table(name = "evidencias")
+/** RF-14: foto o archivo que respalda el avance o una incidencia de la obra. */
+@Entity                                    // se guarda como tabla en la BD
+@Table(name = "evidencias")                // nombre de la tabla
 public class Evidencia {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id                                                    // clave primaria
+    @GeneratedValue(strategy = GenerationType.IDENTITY)    // autoincremental
     private Long id;
 
+    // Obra a la que pertenece (obligatoria)
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "obra_id")
     private Obra obra;
 
+    // Actividad relacionada (opcional)
     @ManyToOne(fetch = FetchType.EAGER, optional = true)
     @JoinColumn(name = "actividad_id")
     private Actividad actividad;
 
+    // Incidencia relacionada (opcional)
     @ManyToOne(fetch = FetchType.EAGER, optional = true)
     @JoinColumn(name = "incidencia_id")
     private Incidencia incidencia;
 
     @Column(length = 300)
-    private String descripcion;
+    private String descripcion;                // que muestra la evidencia
 
     @Column(nullable = false, length = 200)
-    private String archivoOriginal;
+    private String archivoOriginal;            // nombre con el que se subio
 
     @Column(nullable = false, length = 100)
-    private String archivoGuardado;
+    private String archivoGuardado;            // nombre unico en la carpeta uploads
 
     @Column(length = 120)
-    private String contentType;
+    private String contentType;                // tipo MIME (image/jpeg, etc.)
 
-    private long tamano;
+    private long tamano;                       // tamano en bytes
 
+    // Usuario que la subio
     @ManyToOne(fetch = FetchType.EAGER, optional = true)
     @JoinColumn(name = "subida_por_id")
     private Usuario subidaPor;
 
-    private LocalDateTime fechaSubida = LocalDateTime.now();
+    private LocalDateTime fechaSubida = LocalDateTime.now();    // cuando se subio
 
-    private boolean anulada;
+    private boolean anulada;                   // no se borra, se anula
 
     @Column(length = 400)
-    private String motivoAnulacion;
+    private String motivoAnulacion;            // por que se anulo
 
+    // Constructor vacio requerido por JPA
     public Evidencia() {
     }
+
+    // ----- Getters y setters (los usan JPA, los formularios y las vistas) -----
 
     public Long getId() {
         return id;

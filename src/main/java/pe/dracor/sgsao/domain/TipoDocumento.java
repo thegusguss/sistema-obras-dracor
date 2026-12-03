@@ -7,25 +7,29 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
-@Entity
-@Table(name = "tipos_documento")
+/** RF-08: tipo documental (contrato, plano, acta de conformidad, etc.). */
+@Entity                                    // se guarda como tabla en la BD
+@Table(name = "tipos_documento")           // nombre de la tabla
 public class TipoDocumento {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id                                                    // clave primaria
+    @GeneratedValue(strategy = GenerationType.IDENTITY)    // autoincremental en MySQL
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 80)
+    @Column(nullable = false, unique = true, length = 80)  // obligatorio y sin repetir
     private String nombre;
 
-    private boolean obligatorio;
+    private boolean obligatorio;       // debe existir antes de ciertas acciones
 
-    private boolean conformidad;
+    private boolean conformidad;       // es el acta de conformidad (cierre de obra)
 
-    private boolean activo = true;
+    private boolean activo = true;     // desactivado = no se usa en nuevos documentos
 
+    // Constructor vacio requerido por JPA
     public TipoDocumento() {
     }
+
+    // ----- Getters y setters (los usan JPA y los formularios) -----
 
     public Long getId() {
         return id;

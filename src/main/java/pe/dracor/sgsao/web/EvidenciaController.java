@@ -14,24 +14,27 @@ import pe.dracor.sgsao.domain.Evidencia;
 import pe.dracor.sgsao.service.EvidenciaService;
 import pe.dracor.sgsao.service.ReglaNegocioException;
 
-/** RF-14: evidencias de avance. */
+/** RF-14: evidencias de avance (fotos o archivos de la obra). */
 @Controller
-@RequestMapping("/evidencias")
+@RequestMapping("/evidencias")                 // todas las rutas empiezan con /evidencias
 public class EvidenciaController {
 
+    // Servicio con las reglas de evidencias
     private final EvidenciaService service;
 
+    // Spring inyecta el servicio por constructor
     public EvidenciaController(EvidenciaService service) {
         this.service = service;
     }
 
+    // POST /evidencias/subir: carga un archivo ligado a obra, actividad o incidencia
     @PostMapping("/subir")
     public String subir(@RequestParam Long obraId, @RequestParam(required = false) Long actividadId,
                         @RequestParam(required = false) Long incidenciaId,
                         @RequestParam(required = false) String descripcion,
                         @RequestParam("archivo") MultipartFile archivo, RedirectAttributes ra) {
         try {
-            service.subir(obraId, actividadId, incidenciaId, descripcion, archivo);
+            service.subir(obraId, actividadId, incidenciaId, descripcion, archivo);  // guarda archivo y registro
             ra.addFlashAttribute("ok", "Evidencia cargada correctamente.");
         } catch (ReglaNegocioException e) {
             ra.addFlashAttribute("error", e.getMessage());
@@ -39,6 +42,7 @@ public class EvidenciaController {
         return "redirect:/obras/" + obraId;
     }
 
+    // POST /evidencias/{id}/anular: las evidencias no se borran, se anulan con motivo
     @PostMapping("/{id}/anular")
     public String anular(@PathVariable Long id, @RequestParam Long obraId, @RequestParam String motivo,
                          RedirectAttributes ra) {
@@ -51,9 +55,11 @@ public class EvidenciaController {
         return "redirect:/obras/" + obraId;
     }
 
+    // GET /evidencias/{id}/ver: muestra o descarga el archivo de forma segura
     @GetMapping("/{id}/ver")
     public ResponseEntity<Resource> ver(@PathVariable Long id) {
         Evidencia e = service.obtener(id);
+        // Reutiliza la respuesta segura de DocumentoController (tipo por extension + nosniff)
         return DocumentoController.respuesta(service.recurso(e), e.getArchivoOriginal(), e.getContentType());
     }
 }

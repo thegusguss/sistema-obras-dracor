@@ -7,63 +7,70 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
-@Entity
-@Table(name = "obras")
+/** RF-09: obra o servicio que DRACOR ejecuta para un cliente. */
+@Entity                                    // se guarda como tabla en la BD
+@Table(name = "obras")                     // nombre de la tabla
 public class Obra {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id                                                    // clave primaria
+    @GeneratedValue(strategy = GenerationType.IDENTITY)    // autoincremental
     private Long id;
 
     @Column(nullable = false, unique = true, length = 30)
-    private String codigo;
+    private String codigo;                     // codigo interno unico (ej. OB-2026-001)
 
     @Column(nullable = false, length = 200)
-    private String nombre;
+    private String nombre;                     // nombre de la obra
 
+    // Cliente para quien se ejecuta (obligatorio)
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "cliente_id")
     private Cliente cliente;
 
+    // Propuesta aceptada de la que nace (solo si el origen es propuesta)
     @ManyToOne(fetch = FetchType.EAGER, optional = true)
     @JoinColumn(name = "propuesta_id")
     private Propuesta propuesta;
 
-    @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.STRING)               // se guarda el nombre del enum
     @Column(nullable = false, length = 30)
-    private OrigenObra origen;
+    private OrigenObra origen;                 // propuesta, orden de servicio o contrato
 
     @Column(length = 60)
-    private String nroOrdenContrato;
+    private String nroOrdenContrato;           // numero de orden o contrato
 
     @Column(length = 200)
-    private String ubicacion;
+    private String ubicacion;                  // lugar de la obra
 
     @Column(nullable = false)
-    private LocalDate fechaInicio;
+    private LocalDate fechaInicio;             // inicio planificado
 
     @Column(nullable = false)
-    private LocalDate fechaFin;
+    private LocalDate fechaFin;                // fin planificado
 
-    private LocalDate fechaTermino;
+    private LocalDate fechaTermino;            // fin real (al cerrar)
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private EstadoObra estado = EstadoObra.PLANIFICADA;
+    private EstadoObra estado = EstadoObra.PLANIFICADA;    // estado inicial
 
+    // Jefe de proyecto a cargo
     @ManyToOne(fetch = FetchType.EAGER, optional = true)
     @JoinColumn(name = "jefe_id")
     private Usuario jefe;
 
-    private boolean requiereConformidad = true;
+    private boolean requiereConformidad = true; // exige acta de conformidad para cerrar
 
     @Column(length = 1000)
-    private String observacionCierre;
+    private String observacionCierre;          // comentario del cierre formal
 
-    private LocalDateTime fechaRegistro = LocalDateTime.now();
+    private LocalDateTime fechaRegistro = LocalDateTime.now();    // cuando se registro
 
+    // Constructor vacio requerido por JPA
     public Obra() {
     }
+
+    // ----- Getters y setters (los usan JPA, los formularios y las vistas) -----
 
     public Long getId() {
         return id;

@@ -7,35 +7,39 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
-@Entity
-@Table(name = "historial_actualizaciones")
+/** RF-15 y RN-19: registro de auditoria (que cambio, quien y cuando). */
+@Entity                                        // se guarda como tabla en la BD
+@Table(name = "historial_actualizaciones")     // nombre de la tabla
 public class HistorialActualizacion {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id                                                    // clave primaria
+    @GeneratedValue(strategy = GenerationType.IDENTITY)    // autoincremental
     private Long id;
 
     @Column(nullable = false, length = 40)
-    private String entidad;
+    private String entidad;                    // tipo de registro: Obra, Cliente, etc.
 
-    private Long entidadId;
+    private Long entidadId;                    // id del registro afectado
 
-    private Long obraId;
+    private Long obraId;                       // obra relacionada (para filtrar por obra)
 
     @Column(nullable = false, length = 30)
-    private String accion;
+    private String accion;                     // CREACION, MODIFICACION, AVANCE...
 
     @Column(length = 800)
-    private String detalle;
+    private String detalle;                    // descripcion legible del cambio
 
     @Column(length = 120)
-    private String usuario;
+    private String usuario;                    // nombre de usuario que hizo el cambio
 
     @Column(nullable = false)
-    private LocalDateTime fechaHora = LocalDateTime.now();
+    private LocalDateTime fechaHora = LocalDateTime.now();    // momento del cambio
 
+    // Constructor vacio requerido por JPA
     public HistorialActualizacion() {
     }
+
+    // ----- Getters y setters (los usan JPA, los formularios y las vistas) -----
 
     public Long getId() {
         return id;

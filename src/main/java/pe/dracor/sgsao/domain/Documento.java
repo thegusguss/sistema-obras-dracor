@@ -7,32 +7,35 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
-@Entity
-@Table(name = "documentos")
+/** RF-07: documento cargado (contrato, plano, acta...) ligado a requerimiento, propuesta u obra. */
+@Entity                                    // se guarda como tabla en la BD
+@Table(name = "documentos")                // nombre de la tabla
 public class Documento {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id                                                    // clave primaria
+    @GeneratedValue(strategy = GenerationType.IDENTITY)    // autoincremental
     private Long id;
 
+    // Tipo documental (obligatorio)
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "tipo_documento_id")
     private TipoDocumento tipo;
 
     @Column(nullable = false, length = 150)
-    private String nombre;
+    private String nombre;                     // nombre descriptivo del documento
 
     @Column(nullable = false, length = 200)
-    private String archivoOriginal;
+    private String archivoOriginal;            // nombre con el que se subio
 
     @Column(nullable = false, length = 100)
-    private String archivoGuardado;
+    private String archivoGuardado;            // nombre unico en la carpeta uploads
 
     @Column(length = 120)
-    private String contentType;
+    private String contentType;                // tipo MIME (application/pdf, etc.)
 
-    private long tamano;
+    private long tamano;                       // tamano en bytes
 
+    // Puede asociarse a un requerimiento, una propuesta o una obra
     @ManyToOne(fetch = FetchType.EAGER, optional = true)
     @JoinColumn(name = "requerimiento_id")
     private Requerimiento requerimiento;
@@ -45,19 +48,23 @@ public class Documento {
     @JoinColumn(name = "obra_id")
     private Obra obra;
 
+    // Usuario que lo subio
     @ManyToOne(fetch = FetchType.EAGER, optional = true)
     @JoinColumn(name = "subido_por_id")
     private Usuario subidoPor;
 
-    private LocalDateTime fechaSubida = LocalDateTime.now();
+    private LocalDateTime fechaSubida = LocalDateTime.now();    // cuando se subio
 
-    private boolean anulado;
+    private boolean anulado;                   // no se borra, se anula
 
     @Column(length = 400)
-    private String motivoAnulacion;
+    private String motivoAnulacion;            // por que se anulo
 
+    // Constructor vacio requerido por JPA
     public Documento() {
     }
+
+    // ----- Getters y setters (los usan JPA, los formularios y las vistas) -----
 
     public Long getId() {
         return id;

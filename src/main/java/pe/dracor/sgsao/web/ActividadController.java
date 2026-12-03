@@ -17,19 +17,21 @@ import pe.dracor.sgsao.service.UsuarioService;
 
 /** RF-10: actividades y responsables. */
 @Controller
-@RequestMapping("/actividades")
+@RequestMapping("/actividades")                // todas las rutas empiezan con /actividades
 public class ActividadController {
 
-    private final ActividadService service;
-    private final ObraService obras;
-    private final UsuarioService usuarios;
+    private final ActividadService service;    // reglas de actividades
+    private final ObraService obras;           // obra a la que pertenece
+    private final UsuarioService usuarios;     // posibles responsables
 
+    // Spring inyecta los servicios por constructor
     public ActividadController(ActividadService service, ObraService obras, UsuarioService usuarios) {
         this.service = service;
         this.obras = obras;
         this.usuarios = usuarios;
     }
 
+    // GET /actividades/nueva?obraId=..: formulario vacio ligado a la obra
     @GetMapping("/nueva")
     public String nueva(@RequestParam Long obraId, Model model) {
         Actividad a = new Actividad();
@@ -37,25 +39,28 @@ public class ActividadController {
         return formulario(model, a);
     }
 
+    // GET /actividades/{id}/editar: formulario con los datos actuales
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable Long id, Model model) {
         return formulario(model, service.obtener(id));
     }
 
+    // POST /actividades/guardar: crea o modifica la actividad
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute("actividad") Actividad form, @RequestParam Long obraId,
                           Model model, RedirectAttributes ra) {
         try {
-            service.guardar(form, obraId);
+            service.guardar(form, obraId);                     // valida fechas, peso, etc.
             ra.addFlashAttribute("ok", "Actividad guardada correctamente.");
             return "redirect:/obras/" + obraId;
         } catch (ReglaNegocioException e) {
             model.addAttribute("error", e.getMessage());
-            form.setObra(obras.obtener(obraId));
+            form.setObra(obras.obtener(obraId));               // repone la obra en el form
             return formulario(model, form);
         }
     }
 
+    // POST /actividades/{id}/reasignar: cambia el responsable de la actividad
     @PostMapping("/{id}/reasignar")
     public String reasignar(@PathVariable Long id, @RequestParam Long obraId,
                             @RequestParam(required = false) Long responsableId, RedirectAttributes ra) {
@@ -68,6 +73,7 @@ public class ActividadController {
         return "redirect:/obras/" + obraId;
     }
 
+    // POST /actividades/{id}/justificar: explica un atraso (deja de contar como vencida)
     @PostMapping("/{id}/justificar")
     public String justificar(@PathVariable Long id, @RequestParam Long obraId, @RequestParam String texto,
                              RedirectAttributes ra) {
@@ -80,9 +86,10 @@ public class ActividadController {
         return "redirect:/obras/" + obraId;
     }
 
+    // Prepara los datos comunes del formulario de actividad
     private String formulario(Model model, Actividad a) {
         model.addAttribute("actividad", a);
-        model.addAttribute("responsables", usuarios.activos());
+        model.addAttribute("responsables", usuarios.activos());    // combo de responsables
         return "actividades/form";
     }
 }

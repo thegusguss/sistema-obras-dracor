@@ -20,15 +20,16 @@ import pe.dracor.sgsao.repository.TipoDocumentoRepository;
 @Service
 public class DocumentoService {
 
-    private final DocumentoRepository repo;
-    private final TipoDocumentoRepository tipos;
-    private final RequerimientoRepository requerimientos;
-    private final PropuestaRepository propuestas;
-    private final ObraRepository obras;
-    private final AlmacenArchivos almacen;
-    private final HistorialService historial;
-    private final UsuarioActual actual;
+    private final DocumentoRepository repo;                // tabla de documentos
+    private final TipoDocumentoRepository tipos;           // catalogo de tipos
+    private final RequerimientoRepository requerimientos;  // asociacion a requerimiento
+    private final PropuestaRepository propuestas;          // asociacion a propuesta
+    private final ObraRepository obras;                    // asociacion a obra
+    private final AlmacenArchivos almacen;                 // guarda el archivo en disco
+    private final HistorialService historial;              // auditoria
+    private final UsuarioActual actual;                    // quien sube
 
+    // Spring inyecta las dependencias por constructor
     public DocumentoService(DocumentoRepository repo, TipoDocumentoRepository tipos,
                             RequerimientoRepository requerimientos, PropuestaRepository propuestas,
                             ObraRepository obras, AlmacenArchivos almacen,
@@ -44,21 +45,26 @@ public class DocumentoService {
     }
 
     // ---------------------------------------------------------------- tipos documentales (RF-08)
+
+    // Todos los tipos (pantalla de administracion)
     @Transactional(readOnly = true)
     public List<TipoDocumento> todosLosTipos() {
         return tipos.findAllByOrderByNombreAsc();
     }
 
+    // Tipos activos (combo al subir documentos)
     @Transactional(readOnly = true)
     public List<TipoDocumento> tiposActivos() {
         return tipos.findByActivoTrueOrderByNombreAsc();
     }
 
+    // Busca un tipo por id o lanza error si no existe
     @Transactional(readOnly = true)
     public TipoDocumento obtenerTipo(Long id) {
         return tipos.findById(id).orElseThrow(() -> new ReglaNegocioException("El tipo documental no existe."));
     }
 
+    /** Crea o modifica un tipo documental con nombre unico. */
     @Transactional
     public TipoDocumento guardarTipo(TipoDocumento form) {
         boolean nuevo = form.getId() == null;
@@ -66,14 +72,15 @@ public class DocumentoService {
         if (nombre.isEmpty()) {
             throw new ReglaNegocioException("Ingrese el nombre del tipo documental.");
         }
+        // Nombre repetido sin importar mayusculas
         boolean duplicado = nuevo ? tipos.existsByNombreIgnoreCase(nombre) : tipos.existsByNombreIgnoreCaseAndIdNot(nombre, form.getId());
         if (duplicado) {
             throw new ReglaNegocioException("Ya existe un tipo documental llamado «" + nombre + "».");
         }
         TipoDocumento t = nuevo ? new TipoDocumento() : obtenerTipo(form.getId());
         t.setNombre(nombre);
-        t.setObligatorio(form.isObligatorio());
-        t.setConformidad(form.isConformidad());
+        t.setObligatorio(form.isObligatorio());        // exigido para enviar propuestas
+        t.setConformidad(form.isConformidad());        // acta para cerrar obras
         if (nuevo) {
             t.setActivo(true);
         }
@@ -84,6 +91,7 @@ public class DocumentoService {
         return t;
     }
 
+    // Activa o desactiva un tipo (no se elimina)
     @Transactional
     public void cambiarEstadoTipo(Long id) {
         TipoDocumento t = obtenerTipo(id);
@@ -94,59 +102,70 @@ public class DocumentoService {
     }
 
     // ---------------------------------------------------------------- documentos (RF-07)
+
+    // Todos los documentos
     @Transactional(readOnly = true)
     public List<Documento> todos() {
         return repo.findAllByOrderByFechaSubidaDesc();
     }
 
+    // Documentos de un requerimiento
     @Transactional(readOnly = true)
     public List<Documento> deRequerimiento(Long id) {
         return repo.findByRequerimientoIdOrderByFechaSubidaDesc(id);
     }
 
+    // Documentos de una propuesta
     @Transactional(readOnly = true)
     public List<Documento> dePropuesta(Long id) {
         return repo.findByPropuestaIdOrderByFechaSubidaDesc(id);
     }
 
+    // Documentos de una obra
     @Transactional(readOnly = true)
     public List<Documento> deObra(Long id) {
         return repo.findByObraIdOrderByFechaSubidaDesc(id);
     }
 
+    // Busca un documento por id o lanza error si no existe
     @Transactional(readOnly = true)
     public Documento obtener(Long id) {
         return repo.findById(id).orElseThrow(() -> new ReglaNegocioException("El documento no existe."));
     }
 
+    /** Guarda el archivo y registra el documento asociado. */
     @Transactional
     public Documento subir(MultipartFile archivo, Long tipoId, String nombre,
                            Long requerimientoId, Long propuestaId, Long obraId) {
+        // --- Validaciones ---
         if (tipoId == null) {
             throw new ReglaNegocioException("Seleccione el tipo de documento.");
         }
-        if (requerimientoId == null && propuestaId == null && obraId == null) {
+        if (requerimientoId == null && propuestaId == null && obraId == null) {    // debe asociarse a algo
             throw new ReglaNegocioException("El documento debe asociarse a un requerimiento, una propuesta o una obra.");
         }
         TipoDocumento tipo = obtenerTipo(tipoId);
-        if (!tipo.isActivo()) {
+        if (!tipo.isActivo()) {                                        // no usar tipos desactivados
             throw new ReglaNegocioException("El tipo documental «" + tipo.getNombre() + "» está desactivado.");
         }
         if (obraId != null) {
             Obra obra = obras.findById(obraId).orElseThrow(() -> new ReglaNegocioException("La obra no existe."));
-            if (obra.getEstado() == EstadoObra.CERRADA) {
+            if (obra.getEstado() == EstadoObra.CERRADA) {              // obra en solo lectura
                 throw new ReglaNegocioException("La obra está cerrada: no se pueden adjuntar documentos.");
             }
         }
+        // Valida tipo/tamano y copia el archivo a uploads
         AlmacenArchivos.Guardado g = almacen.guardar(archivo);
+
+        // --- Arma el registro del documento ---
         Documento d = new Documento();
         d.setTipo(tipo);
-        d.setNombre(nombre == null || nombre.isBlank() ? g.original : nombre.trim());
+        d.setNombre(nombre == null || nombre.isBlank() ? g.original : nombre.trim());  // sin nombre = archivo
         d.setArchivoOriginal(g.original);
         d.setArchivoGuardado(g.guardado);
         d.setContentType(g.contentType);
         d.setTamano(g.tamano);
-        Long obraHistorial = null;
+        Long obraHistorial = null;                                     // obra para el historial
         if (requerimientoId != null) {
             d.setRequerimiento(requerimientos.findById(requerimientoId)
                     .orElseThrow(() -> new ReglaNegocioException("El requerimiento no existe.")));
@@ -166,13 +185,14 @@ public class DocumentoService {
         return d;
     }
 
+    /** Los documentos no se eliminan: se anulan con motivo. */
     @Transactional
     public void anular(Long id, String motivo) {
-        if (motivo == null || motivo.isBlank()) {
+        if (motivo == null || motivo.isBlank()) {                      // motivo obligatorio
             throw new ReglaNegocioException("Indique el motivo de la anulación.");
         }
         Documento d = obtener(id);
-        if (d.isAnulado()) {
+        if (d.isAnulado()) {                                           // no se anula dos veces
             throw new ReglaNegocioException("El documento ya está anulado.");
         }
         if (d.getObra() != null && d.getObra().getEstado() == EstadoObra.CERRADA) {
@@ -185,6 +205,7 @@ public class DocumentoService {
                 "Se anuló el documento «" + d.getNombre() + "». Motivo: " + d.getMotivoAnulacion());
     }
 
+    // Archivo fisico del documento (para descargarlo)
     public Resource recurso(Documento d) {
         return almacen.cargar(d.getArchivoGuardado());
     }
@@ -194,6 +215,7 @@ public class DocumentoService {
     public List<String> obligatoriosFaltantes(Long propuestaId) {
         List<String> faltan = new ArrayList<>();
         for (TipoDocumento t : tipos.findByObligatorioTrueAndActivoTrue()) {
+            // Falta si no hay un documento vigente de ese tipo en la propuesta
             if (!repo.existsByPropuestaIdAndTipoIdAndAnuladoFalse(propuestaId, t.getId())) {
                 faltan.add(t.getNombre());
             }
@@ -201,6 +223,7 @@ public class DocumentoService {
         return faltan;
     }
 
+    // RF-17: la obra tiene un acta de conformidad vigente
     @Transactional(readOnly = true)
     public boolean tieneConformidad(Long obraId) {
         return repo.existsByObraIdAndTipoConformidadTrueAndAnuladoFalse(obraId);

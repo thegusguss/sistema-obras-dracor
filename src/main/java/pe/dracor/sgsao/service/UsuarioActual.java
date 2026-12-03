@@ -10,20 +10,26 @@ import pe.dracor.sgsao.repository.UsuarioRepository;
 @Component
 public class UsuarioActual {
 
+    // Repositorio para buscar al usuario por su nombre de ingreso
     private final UsuarioRepository usuarios;
 
+    // Spring inyecta el repositorio por constructor
     public UsuarioActual(UsuarioRepository usuarios) {
         this.usuarios = usuarios;
     }
 
+    // Devuelve el usuario logueado, o null si nadie inicio sesion
     public Usuario get() {
+        // Spring Security guarda la autenticacion de la peticion actual
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        // Sin sesion o sesion anonima: no hay usuario
         if (auth == null || auth.getName() == null || "anonymousUser".equals(auth.getName())) {
             return null;
         }
-        return usuarios.findByUsername(auth.getName()).orElse(null);
+        return usuarios.findByUsername(auth.getName()).orElse(null);   // busca en la BD
     }
 
+    // Nombre de usuario para el historial; "sistema" si fue un proceso automatico
     public String nombre() {
         Usuario u = get();
         return u == null ? "sistema" : u.getUsername();

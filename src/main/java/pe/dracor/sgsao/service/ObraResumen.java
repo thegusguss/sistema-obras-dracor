@@ -5,14 +5,15 @@ import pe.dracor.sgsao.domain.Obra;
 /** Obra con sus indicadores calculados (avance, actividades vencidas e incidencias abiertas). */
 public class ObraResumen {
 
-    private final Obra obra;
-    private final double avance;
-    private final int totalActividades;
-    private final int terminadas;
-    private final int vencidas;
-    private final long incidenciasAbiertas;
-    private final boolean retrasada;
+    private final Obra obra;                   // obra resumida
+    private final double avance;               // avance ponderado (0 a 100)
+    private final int totalActividades;        // actividades planificadas
+    private final int terminadas;              // actividades al 100 %
+    private final int vencidas;                // actividades vencidas
+    private final long incidenciasAbiertas;    // incidencias sin resolver
+    private final boolean retrasada;           // tiene actividades vencidas
 
+    // Recibe los valores ya calculados por ObraService
     public ObraResumen(Obra obra, double avance, int totalActividades, int terminadas, int vencidas,
                        long incidenciasAbiertas, boolean retrasada) {
         this.obra = obra;
@@ -24,6 +25,8 @@ public class ObraResumen {
         this.retrasada = retrasada;
     }
 
+    // ----- Getters que usan las vistas -----
+
     public Obra getObra() {
         return obra;
     }
@@ -32,6 +35,7 @@ public class ObraResumen {
         return avance;
     }
 
+    // Avance redondeado para la barra de progreso
     public int getAvanceEntero() {
         return (int) Math.round(avance);
     }
@@ -61,21 +65,22 @@ public class ObraResumen {
         return retrasada ? "Retrasada" : obra.getEstado().getEtiqueta();
     }
 
+    // Color de la etiqueta (clase de Bootstrap) segun el estado
     public String getBadge() {
         if (retrasada) {
-            return "danger";
+            return "danger";                       // rojo
         }
         switch (obra.getEstado()) {
             case EN_EJECUCION:
-                return "primary";
+                return "primary";                  // azul
             case PARALIZADA:
-                return "warning";
+                return "warning";                  // amarillo
             case FINALIZADA:
-                return "success";
+                return "success";                  // verde
             case CERRADA:
-                return "dark";
+                return "dark";                     // negro
             default:
-                return "secondary";
+                return "secondary";                // gris (planificada)
         }
     }
 }

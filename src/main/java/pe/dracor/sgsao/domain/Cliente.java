@@ -7,26 +7,27 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
-@Entity
-@Table(name = "clientes")
+/** RF-03: cliente o entidad que contrata obras o servicios a DRACOR. */
+@Entity                                    // se guarda como tabla en la BD
+@Table(name = "clientes")                  // nombre de la tabla
 public class Cliente {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id                                                    // clave primaria
+    @GeneratedValue(strategy = GenerationType.IDENTITY)    // autoincremental
     private Long id;
 
-    @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.STRING)               // se guarda el nombre del enum
     @Column(nullable = false, length = 30)
-    private TipoCliente tipo;
+    private TipoCliente tipo;                  // entidad publica o cliente privado
 
     @Column(nullable = false, length = 200)
-    private String razonSocial;
+    private String razonSocial;                // nombre o razon social
 
     @Column(nullable = false, unique = true, length = 11)
-    private String ruc;
+    private String ruc;                        // RUC de 11 digitos, unico (RN-01)
 
     @Column(length = 200)
-    private String direccion;
+    private String direccion;                  // datos de contacto opcionales
 
     @Column(length = 120)
     private String personaContacto;
@@ -37,10 +38,13 @@ public class Cliente {
     @Column(length = 120)
     private String correo;
 
-    private boolean activo = true;
+    private boolean activo = true;             // no se borra, se desactiva (RN-03)
 
+    // Constructor vacio requerido por JPA
     public Cliente() {
     }
+
+    // ----- Getters y setters (los usan JPA, los formularios y las vistas) -----
 
     public Long getId() {
         return id;

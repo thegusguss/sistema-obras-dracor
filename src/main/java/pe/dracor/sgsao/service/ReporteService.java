@@ -20,6 +20,7 @@ import pe.dracor.sgsao.util.ReporteTabla;
 @Service
 public class ReporteService {
 
+    // Opciones del filtro del reporte de obras: {codigo, texto visible}
     public static final String[][] FILTROS_OBRAS = {
         {"TODAS", "Todas las obras"},
         {"PENDIENTES", "Pendientes (planificadas)"},
@@ -28,33 +29,39 @@ public class ReporteService {
         {"FINALIZADAS", "Finalizadas y cerradas"}
     };
 
+    // Formatos de fecha usados en los reportes
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-    private final ObraService obras;
-    private final PropuestaService propuestas;
-    private final DocumentoRepository documentos;
+    private final ObraService obras;               // resumen de obras
+    private final PropuestaService propuestas;     // listado de propuestas
+    private final DocumentoRepository documentos;  // listado de documentos
 
+    // Spring inyecta las dependencias por constructor
     public ReporteService(ObraService obras, PropuestaService propuestas, DocumentoRepository documentos) {
         this.obras = obras;
         this.propuestas = propuestas;
         this.documentos = documentos;
     }
 
+    /** RF-19: reporte de obras con avance, vencidas e incidencias. */
     @Transactional(readOnly = true)
     public ReporteTabla obras(String filtro) {
-        String f = filtro == null || filtro.isBlank() ? "TODAS" : filtro;
+        String f = filtro == null || filtro.isBlank() ? "TODAS" : filtro;     // filtro por defecto
+        // Busca el texto visible del filtro elegido
         String nombreFiltro = "Todas las obras";
         for (String[] par : FILTROS_OBRAS) {
             if (par[0].equals(f)) {
                 nombreFiltro = par[1];
             }
         }
+        // Tabla con sus columnas
         ReporteTabla t = new ReporteTabla("Reporte de obras", "Filtro: " + nombreFiltro,
                 Arrays.asList("Código", "Obra", "Cliente", "Estado", "Avance", "Actividades (term./total)",
                         "Vencidas", "Incidencias abiertas", "Inicio", "Fin previsto"));
         for (ObraResumen r : obras.resumenes()) {
             EstadoObra e = r.getObra().getEstado();
+            // Decide si la obra entra segun el filtro
             boolean incluir;
             switch (f) {
                 case "PENDIENTES":
@@ -64,17 +71,18 @@ public class ReporteService {
                     incluir = e == EstadoObra.EN_EJECUCION;
                     break;
                 case "RETRASADAS":
-                    incluir = r.isRetrasada();
+                    incluir = r.isRetrasada();                         // tiene actividades vencidas
                     break;
                 case "FINALIZADAS":
                     incluir = e == EstadoObra.FINALIZADA || e == EstadoObra.CERRADA;
                     break;
                 default:
-                    incluir = true;
+                    incluir = true;                                    // TODAS
             }
             if (!incluir) {
-                continue;
+                continue;                                              // salta esta obra
             }
+            // Agrega una fila con los datos de la obra
             t.agregar(Arrays.asList(r.getObra().getCodigo(), r.getObra().getNombre(),
                     r.getObra().getCliente().getRazonSocial(), r.getEstadoTexto(), r.getAvance() + " %",
                     r.getTerminadas() + " / " + r.getTotalActividades(), String.valueOf(r.getVencidas()),
@@ -84,28 +92,31 @@ public class ReporteService {
         return t;
     }
 
+    /** RF-20: reporte de propuestas con total de montos. */
     @Transactional(readOnly = true)
     public ReporteTabla propuestas(EstadoPropuesta estado) {
         ReporteTabla t = new ReporteTabla("Reporte de propuestas",
                 "Estado: " + (estado == null ? "Todos" : estado.getEtiqueta()),
                 Arrays.asList("Código", "Cliente", "Requerimiento", "Monto (S/)", "Fecha de envío", "Estado"));
-        BigDecimal total = BigDecimal.ZERO;
+        BigDecimal total = BigDecimal.ZERO;                            // acumulador de montos
         for (Propuesta p : propuestas.listar(estado)) {
             total = total.add(p.getMonto());
             t.agregar(Arrays.asList(p.getCodigo(), p.getRequerimiento().getCliente().getRazonSocial(),
                     resumirTexto(p.getRequerimiento().getDescripcion()), String.format("%,.2f", p.getMonto()),
                     p.getFechaEnvio() == null ? "-" : p.getFechaEnvio().format(FECHA), p.getEstado().getEtiqueta()));
         }
+        // Fila final con el total (solo si hay datos)
         if (!t.getFilas().isEmpty()) {
             t.agregar(Arrays.asList("", "", "TOTAL", String.format("%,.2f", total), "", ""));
         }
         return t;
     }
 
+    /** RF-20: reporte de documentos, de una obra, de una propuesta o de todos. */
     @Transactional(readOnly = true)
     public ReporteTabla documentos(Long obraId, Long propuestaId) {
         List<Documento> lista;
-        String sub;
+        String sub;                                                    // subtitulo del reporte
         if (obraId != null) {
             lista = documentos.findByObraIdOrderByFechaSubidaDesc(obraId);
             sub = "Obra: " + obras.obtener(obraId).getCodigo();
@@ -126,6 +137,7 @@ public class ReporteService {
         return t;
     }
 
+    // Recorta textos largos a 90 caracteres para que la tabla no se deforme
     private String resumirTexto(String s) {
         if (s == null) {
             return "";

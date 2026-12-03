@@ -21,13 +21,14 @@ import pe.dracor.sgsao.service.RequerimientoService;
 
 /** RF-05 y RF-06: propuestas, cotizaciones, respuestas y observaciones. */
 @Controller
-@RequestMapping("/propuestas")
+@RequestMapping("/propuestas")                 // todas las rutas empiezan con /propuestas
 public class PropuestaController {
 
-    private final PropuestaService service;
-    private final RequerimientoService requerimientos;
-    private final DocumentoService documentos;
+    private final PropuestaService service;            // reglas de propuestas
+    private final RequerimientoService requerimientos; // requerimiento de origen
+    private final DocumentoService documentos;         // documentos de la propuesta
 
+    // Spring inyecta los servicios por constructor
     public PropuestaController(PropuestaService service, RequerimientoService requerimientos,
                                DocumentoService documentos) {
         this.service = service;
@@ -35,42 +36,47 @@ public class PropuestaController {
         this.documentos = documentos;
     }
 
+    // GET /propuestas?estado=...: lista con filtro opcional por estado
     @GetMapping
     public String lista(@RequestParam(required = false) EstadoPropuesta estado, Model model) {
         model.addAttribute("propuestas", service.listar(estado));
-        model.addAttribute("estado", estado);
-        model.addAttribute("estados", EstadoPropuesta.values());
+        model.addAttribute("estado", estado);                      // filtro elegido
+        model.addAttribute("estados", EstadoPropuesta.values());   // opciones del filtro
         return "propuestas/lista";
     }
 
+    // GET /propuestas/nueva?requerimientoId=..: formulario (puede venir del requerimiento)
     @GetMapping("/nueva")
     public String nueva(@RequestParam(required = false) Long requerimientoId, Model model) {
         Propuesta p = new Propuesta();
         if (requerimientoId != null) {
-            p.setRequerimiento(requerimientos.obtener(requerimientoId));
+            p.setRequerimiento(requerimientos.obtener(requerimientoId));   // preselecciona
         }
         return formulario(model, p);
     }
 
+    // GET /propuestas/{id}: detalle con respuestas, documentos y acciones posibles
     @GetMapping("/{id}")
     public String detalle(@PathVariable Long id, Model model) {
         Propuesta p = service.obtener(id);
         model.addAttribute("p", p);
-        model.addAttribute("respuestas", service.respuestasDe(id));
+        model.addAttribute("respuestas", service.respuestasDe(id));            // RF-06
         model.addAttribute("documentos", documentos.dePropuesta(id));
         model.addAttribute("tipos", documentos.tiposActivos());
-        model.addAttribute("faltantes", documentos.obligatoriosFaltantes(id));
-        model.addAttribute("siguientes", service.siguientesEstados(p));
+        model.addAttribute("faltantes", documentos.obligatoriosFaltantes(id)); // docs pendientes
+        model.addAttribute("siguientes", service.siguientesEstados(p));        // botones de estado
         model.addAttribute("tiposRespuesta", TipoRespuesta.values());
         model.addAttribute("hoy", LocalDate.now());
         return "propuestas/detalle";
     }
 
+    // GET /propuestas/{id}/editar: formulario con los datos actuales
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable Long id, Model model) {
         return formulario(model, service.obtener(id));
     }
 
+    // POST /propuestas/guardar: crea o modifica y abre el detalle
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute("propuesta") Propuesta form, Model model, RedirectAttributes ra) {
         try {
@@ -83,10 +89,11 @@ public class PropuestaController {
         }
     }
 
+    // POST /propuestas/{id}/estado: cambia el estado (enviar, aceptar, rechazar...)
     @PostMapping("/{id}/estado")
     public String estado(@PathVariable Long id, @RequestParam EstadoPropuesta nuevo, RedirectAttributes ra) {
         try {
-            service.cambiarEstado(id, nuevo);
+            service.cambiarEstado(id, nuevo);                      // valida la transicion
             ra.addFlashAttribute("ok", "La propuesta pasó a «" + nuevo.getEtiqueta() + "».");
         } catch (ReglaNegocioException e) {
             ra.addFlashAttribute("error", e.getMessage());
@@ -94,6 +101,7 @@ public class PropuestaController {
         return "redirect:/propuestas/" + id;
     }
 
+    // POST /propuestas/{id}/respuesta: registra respuesta u observacion del cliente (RF-06)
     @PostMapping("/{id}/respuesta")
     public String respuesta(@PathVariable Long id, @RequestParam TipoRespuesta tipo,
                             @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate fecha,
@@ -107,9 +115,10 @@ public class PropuestaController {
         return "redirect:/propuestas/" + id;
     }
 
+    // Prepara los datos comunes del formulario
     private String formulario(Model model, Propuesta p) {
         model.addAttribute("propuesta", p);
-        model.addAttribute("requerimientos", requerimientos.listar());
+        model.addAttribute("requerimientos", requerimientos.listar());     // combo de requerimientos
         return "propuestas/form";
     }
 }

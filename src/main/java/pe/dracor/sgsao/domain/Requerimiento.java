@@ -7,38 +7,44 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
-@Entity
-@Table(name = "requerimientos")
+/** RF-04: necesidad que un cliente comunica a DRACOR (origen de una propuesta). */
+@Entity                                    // se guarda como tabla en la BD
+@Table(name = "requerimientos")            // nombre de la tabla
 public class Requerimiento {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id                                                    // clave primaria
+    @GeneratedValue(strategy = GenerationType.IDENTITY)    // autoincremental
     private Long id;
 
+    // Cliente que hace el requerimiento (obligatorio)
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "cliente_id")
     private Cliente cliente;
 
     @Column(nullable = false, length = 2000)
-    private String descripcion;
+    private String descripcion;                // que necesita el cliente
 
-    @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.STRING)               // se guarda el nombre del enum
     @Column(nullable = false, length = 30)
-    private OrigenRequerimiento origen;
+    private OrigenRequerimiento origen;        // medio por el que llego
 
     @Column(nullable = false)
-    private LocalDate fechaRecepcion;
+    private LocalDate fechaRecepcion;          // cuando se recibio
 
-    private LocalDate fechaLimite;
+    private LocalDate fechaLimite;             // plazo para responder (opcional)
 
+    // Usuario que lo registro
     @ManyToOne(fetch = FetchType.EAGER, optional = true)
     @JoinColumn(name = "registrado_por_id")
     private Usuario registradoPor;
 
-    private LocalDateTime fechaRegistro = LocalDateTime.now();
+    private LocalDateTime fechaRegistro = LocalDateTime.now();    // cuando se registro
 
+    // Constructor vacio requerido por JPA
     public Requerimiento() {
     }
+
+    // ----- Getters y setters (los usan JPA, los formularios y las vistas) -----
 
     public Long getId() {
         return id;

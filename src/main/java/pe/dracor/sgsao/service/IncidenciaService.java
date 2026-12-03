@@ -16,12 +16,13 @@ import pe.dracor.sgsao.repository.UsuarioRepository;
 @Service
 public class IncidenciaService {
 
-    private final IncidenciaRepository repo;
-    private final ObraRepository obras;
-    private final UsuarioRepository usuarios;
-    private final HistorialService historial;
-    private final UsuarioActual actual;
+    private final IncidenciaRepository repo;       // tabla de incidencias
+    private final ObraRepository obras;            // obra afectada
+    private final UsuarioRepository usuarios;      // responsable de atenderla
+    private final HistorialService historial;      // auditoria
+    private final UsuarioActual actual;            // quien registra
 
+    // Spring inyecta las dependencias por constructor
     public IncidenciaService(IncidenciaRepository repo, ObraRepository obras, UsuarioRepository usuarios,
                              HistorialService historial, UsuarioActual actual) {
         this.repo = repo;
@@ -31,20 +32,25 @@ public class IncidenciaService {
         this.actual = actual;
     }
 
+    // Incidencias de una obra
     @Transactional(readOnly = true)
     public List<Incidencia> deObra(Long obraId) {
         return repo.findByObraIdOrderByIdDesc(obraId);
     }
 
+    // Busca una incidencia por id o lanza error si no existe
     @Transactional(readOnly = true)
     public Incidencia obtener(Long id) {
         return repo.findById(id).orElseThrow(() -> new ReglaNegocioException("La incidencia no existe."));
     }
 
+    /** Registra una nueva incidencia en estado ABIERTA. */
     @Transactional
     public Incidencia registrar(Long obraId, Incidencia form) {
         Obra obra = obras.findById(obraId).orElseThrow(() -> new ReglaNegocioException("La obra no existe."));
-        if (obra.getEstado() == EstadoObra.CERRADA) {
+
+        // --- Validaciones ---
+        if (obra.getEstado() == EstadoObra.CERRADA) {                  // obra en solo lectura
             throw new ReglaNegocioException("La obra está cerrada: no se pueden registrar incidencias.");
         }
         if (form.getTipo() == null) {
@@ -56,14 +62,17 @@ public class IncidenciaService {
         if (form.getFecha() != null && form.getFecha().isAfter(LocalDate.now())) {
             throw new ReglaNegocioException("La fecha de la incidencia no puede ser futura.");
         }
+
+        // --- Arma y guarda la incidencia ---
         Incidencia i = new Incidencia();
         i.setObra(obra);
         i.setTipo(form.getTipo());
         i.setDescripcion(form.getDescripcion().trim());
-        i.setFecha(form.getFecha() == null ? LocalDate.now() : form.getFecha());
+        i.setFecha(form.getFecha() == null ? LocalDate.now() : form.getFecha());   // sin fecha = hoy
+        // Responsable opcional: solo si se eligio uno valido
         i.setResponsable(form.getResponsable() != null && form.getResponsable().getId() != null
                 ? usuarios.findById(form.getResponsable().getId()).orElse(null) : null);
-        i.setEstado(EstadoIncidencia.ABIERTA);
+        i.setEstado(EstadoIncidencia.ABIERTA);                         // siempre inicia abierta
         i.setRegistradoPor(actual.get());
         i = repo.save(i);
         historial.registrar("Incidencia", i.getId(), obra.getId(), "CREACION",
@@ -71,25 +80,30 @@ public class IncidenciaService {
         return i;
     }
 
+    /** Marca la incidencia como RESUELTA con su solucion y fecha. */
     @Transactional
     public void resolver(Long id, String solucion, LocalDate fecha) {
         Incidencia i = obtener(id);
+
+        // --- Validaciones ---
         if (i.getObra().getEstado() == EstadoObra.CERRADA) {
             throw new ReglaNegocioException("La obra está cerrada: no se pueden modificar sus incidencias.");
         }
-        if (i.getEstado() == EstadoIncidencia.RESUELTA) {
+        if (i.getEstado() == EstadoIncidencia.RESUELTA) {              // no se resuelve dos veces
             throw new ReglaNegocioException("La incidencia ya está resuelta.");
         }
         if (solucion == null || solucion.isBlank()) {
             throw new ReglaNegocioException("Describa cómo se resolvió la incidencia.");
         }
         LocalDate f = fecha == null ? LocalDate.now() : fecha;
-        if (f.isBefore(i.getFecha())) {
+        if (f.isBefore(i.getFecha())) {                                // no antes de ocurrir
             throw new ReglaNegocioException("La fecha de resolución no puede ser anterior a la de la incidencia.");
         }
-        if (f.isAfter(LocalDate.now())) {
+        if (f.isAfter(LocalDate.now())) {                              // ni en el futuro
             throw new ReglaNegocioException("La fecha de resolución no puede ser futura.");
         }
+
+        // --- Cambia el estado y guarda ---
         i.setEstado(EstadoIncidencia.RESUELTA);
         i.setSolucion(solucion.trim());
         i.setFechaResolucion(f);

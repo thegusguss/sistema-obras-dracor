@@ -26,19 +26,24 @@ import pe.dracor.sgsao.util.Redireccion;
 @Controller
 public class DocumentoController {
 
+    // Servicio con las reglas de documentos y tipos
     private final DocumentoService service;
 
+    // Spring inyecta el servicio por constructor
     public DocumentoController(DocumentoService service) {
         this.service = service;
     }
 
-    // ---------- Documentos ----------
+    // ---------- Documentos (RF-07) ----------
+
+    // GET /documentos: todos los documentos cargados
     @GetMapping("/documentos")
     public String lista(Model model) {
         model.addAttribute("documentos", service.todos());
         return "documentos/lista";
     }
 
+    // POST /documentos/subir: carga un documento ligado a requerimiento, propuesta u obra
     @PostMapping("/documentos/subir")
     public String subir(@RequestParam("archivo") MultipartFile archivo, @RequestParam Long tipoId,
                         @RequestParam(required = false) String nombre,
@@ -52,9 +57,10 @@ public class DocumentoController {
         } catch (ReglaNegocioException e) {
             ra.addFlashAttribute("error", e.getMessage());
         }
-        return Redireccion.seguro(volver, "/documentos");
+        return Redireccion.seguro(volver, "/documentos");      // vuelve a la pagina de origen
     }
 
+    // POST /documentos/{id}/anular: los documentos no se borran, se anulan con motivo
     @PostMapping("/documentos/{id}/anular")
     public String anular(@PathVariable Long id, @RequestParam String motivo,
                          @RequestParam(required = false) String volver, RedirectAttributes ra) {
@@ -67,6 +73,7 @@ public class DocumentoController {
         return Redireccion.seguro(volver, "/documentos");
     }
 
+    // GET /documentos/{id}/descargar: entrega el archivo de forma segura
     @GetMapping("/documentos/{id}/descargar")
     public ResponseEntity<Resource> descargar(@PathVariable Long id) {
         Documento d = service.obtener(id);
@@ -74,25 +81,30 @@ public class DocumentoController {
         return respuesta(r, d.getArchivoOriginal(), d.getContentType());
     }
 
-    // ---------- Tipos documentales ----------
+    // ---------- Tipos documentales (RF-08) ----------
+
+    // GET /tipos-documento: lista de tipos
     @GetMapping("/tipos-documento")
     public String tipos(Model model) {
         model.addAttribute("tipos", service.todosLosTipos());
         return "documentos/tipos";
     }
 
+    // GET /tipos-documento/nuevo: formulario vacio
     @GetMapping("/tipos-documento/nuevo")
     public String nuevoTipo(Model model) {
         model.addAttribute("tipo", new TipoDocumento());
         return "documentos/tipo-form";
     }
 
+    // GET /tipos-documento/{id}/editar: formulario con los datos actuales
     @GetMapping("/tipos-documento/{id}/editar")
     public String editarTipo(@PathVariable Long id, Model model) {
         model.addAttribute("tipo", service.obtenerTipo(id));
         return "documentos/tipo-form";
     }
 
+    // POST /tipos-documento/guardar: crea o modifica el tipo
     @PostMapping("/tipos-documento/guardar")
     public String guardarTipo(@ModelAttribute("tipo") TipoDocumento form, Model model, RedirectAttributes ra) {
         try {
@@ -105,6 +117,7 @@ public class DocumentoController {
         }
     }
 
+    // POST /tipos-documento/{id}/estado: activa o desactiva el tipo
     @PostMapping("/tipos-documento/{id}/estado")
     public String estadoTipo(@PathVariable Long id, RedirectAttributes ra) {
         service.cambiarEstadoTipo(id);
@@ -118,16 +131,18 @@ public class DocumentoController {
      */
     static ResponseEntity<Resource> respuesta(Resource r, String nombre, String contentTypeIgnorado) {
         MediaType tipo = tipoPorExtension(nombre);
+        // PDF e imagenes se abren en el navegador; el resto se descarga
         boolean enLinea = tipo.equals(MediaType.APPLICATION_PDF) || "image".equals(tipo.getType());
         ContentDisposition disp = (enLinea ? ContentDisposition.inline() : ContentDisposition.attachment())
                 .filename(nombre, StandardCharsets.UTF_8).build();
         return ResponseEntity.ok()
                 .contentType(tipo)
                 .header(HttpHeaders.CONTENT_DISPOSITION, disp.toString())
-                .header("X-Content-Type-Options", "nosniff")
+                .header("X-Content-Type-Options", "nosniff")   // el navegador no adivina el tipo
                 .body(r);
     }
 
+    // Tipo MIME segun la extension del archivo
     static MediaType tipoPorExtension(String nombre) {
         String n = nombre == null ? "" : nombre.toLowerCase(java.util.Locale.ROOT);
         String ext = n.contains(".") ? n.substring(n.lastIndexOf('.') + 1) : "";
@@ -139,7 +154,7 @@ public class DocumentoController {
             case "docx" -> MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
             case "xls" -> MediaType.parseMediaType("application/vnd.ms-excel");
             case "xlsx" -> MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-            default -> MediaType.APPLICATION_OCTET_STREAM;
+            default -> MediaType.APPLICATION_OCTET_STREAM;     // binario generico: se descarga
         };
     }
 }

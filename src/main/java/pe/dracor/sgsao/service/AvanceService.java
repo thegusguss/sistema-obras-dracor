@@ -17,12 +17,13 @@ import pe.dracor.sgsao.repository.AvanceActividadRepository;
 @Service
 public class AvanceService {
 
-    private final AvanceActividadRepository repo;
-    private final ActividadRepository actividades;
-    private final ObraService obraService;
-    private final HistorialService historial;
-    private final UsuarioActual actual;
+    private final AvanceActividadRepository repo;      // historial de avances
+    private final ActividadRepository actividades;     // actividad que avanza
+    private final ObraService obraService;             // recalcula el estado de la obra
+    private final HistorialService historial;          // auditoria
+    private final UsuarioActual actual;                // quien registra
 
+    // Spring inyecta las dependencias por constructor
     public AvanceService(AvanceActividadRepository repo, ActividadRepository actividades,
                          ObraService obraService, HistorialService historial, UsuarioActual actual) {
         this.repo = repo;
@@ -32,16 +33,20 @@ public class AvanceService {
         this.actual = actual;
     }
 
+    // Avances anteriores de una actividad
     @Transactional(readOnly = true)
     public List<AvanceActividad> deActividad(Long actividadId) {
         return repo.findByActividadIdOrderByFechaRegistroDescIdDesc(actividadId);
     }
 
+    /** Valida y guarda un nuevo avance; luego actualiza la actividad y la obra. */
     @Transactional
     public AvanceActividad registrar(Long actividadId, Integer porcentaje, LocalDate fecha,
                                      String observacion, String motivoRetroceso) {
         Actividad a = actividades.findById(actividadId)
                 .orElseThrow(() -> new ReglaNegocioException("La actividad no existe."));
+
+        // --- La obra debe estar activa ---
         EstadoObra estadoObra = a.getObra().getEstado();
         if (estadoObra == EstadoObra.CERRADA) {
             throw new ReglaNegocioException("La obra está cerrada: no se pueden registrar avances.");
@@ -56,6 +61,7 @@ public class AvanceService {
                 && (a.getResponsable() == null || !a.getResponsable().getId().equals(yo.getId()))) {
             throw new ReglaNegocioException("Solo puede registrar el avance de las actividades de las que es responsable.");
         }
+        // --- Validacion de fecha y porcentaje ---
         if (fecha != null && fecha.isBefore(a.getFechaInicio())) {
             throw new ReglaNegocioException("La fecha del avance no puede ser anterior al inicio de la actividad ("
                     + a.getFechaInicio() + ").");
@@ -63,18 +69,22 @@ public class AvanceService {
         if (porcentaje == null || porcentaje < 0 || porcentaje > 100) {
             throw new ReglaNegocioException("El porcentaje de avance debe ser un número entero entre 0 y 100.");
         }
-        LocalDate f = fecha == null ? LocalDate.now() : fecha;
+        LocalDate f = fecha == null ? LocalDate.now() : fecha;     // sin fecha = hoy
         if (f.isAfter(LocalDate.now())) {
             throw new ReglaNegocioException("La fecha del avance no puede ser futura.");
         }
+        // RN-10: si el avance baja, debe justificarse
         if (porcentaje < a.getAvance() && (motivoRetroceso == null || motivoRetroceso.isBlank())) {
             throw new ReglaNegocioException("El avance disminuye de " + a.getAvance() + " % a " + porcentaje
                     + " %: indique el motivo.");
         }
+        // Mismo porcentaje: solo tiene sentido si trae una observacion
         if (porcentaje == a.getAvance() && (observacion == null || observacion.isBlank())) {
             throw new ReglaNegocioException("El porcentaje no cambia. Ingrese una observación o un nuevo porcentaje.");
         }
-        int anterior = a.getAvance();
+
+        // --- Guarda el registro de avance ---
+        int anterior = a.getAvance();                          // para el historial
         AvanceActividad av = new AvanceActividad();
         av.setActividad(a);
         av.setPorcentaje(porcentaje);
@@ -84,10 +94,12 @@ public class AvanceService {
         av.setUsuario(yo);
         av = repo.save(av);
 
+        // --- Actualiza el avance actual de la actividad ---
         a.setAvance(porcentaje);
         a.setUltimaActualizacion(LocalDateTime.now());
         actividades.save(a);
 
+        // Historial y recalculo del estado de la obra (planificada / en ejecucion / finalizada)
         historial.registrar("Avance", av.getId(), a.getObra().getId(), "AVANCE",
                 "Actividad «" + a.getNombre() + "»: avance de " + anterior + " % a " + porcentaje + " %."
                         + (av.getObservacion() == null ? "" : " " + av.getObservacion()));

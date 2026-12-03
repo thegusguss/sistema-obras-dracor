@@ -7,49 +7,56 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
-@Entity
-@Table(name = "incidencias")
+/** RF-13: problema ocurrido en una obra y su solucion. */
+@Entity                                    // se guarda como tabla en la BD
+@Table(name = "incidencias")               // nombre de la tabla
 public class Incidencia {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id                                                    // clave primaria
+    @GeneratedValue(strategy = GenerationType.IDENTITY)    // autoincremental
     private Long id;
 
+    // Obra donde ocurrio (obligatoria)
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "obra_id")
     private Obra obra;
 
-    @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.STRING)               // se guarda el nombre del enum
     @Column(nullable = false, length = 30)
-    private TipoIncidencia tipo;
+    private TipoIncidencia tipo;               // categoria de la incidencia
 
     @Column(nullable = false, length = 1000)
-    private String descripcion;
+    private String descripcion;                // que paso
 
+    // Usuario encargado de atenderla (opcional)
     @ManyToOne(fetch = FetchType.EAGER, optional = true)
     @JoinColumn(name = "responsable_id")
     private Usuario responsable;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private EstadoIncidencia estado = EstadoIncidencia.ABIERTA;
+    private EstadoIncidencia estado = EstadoIncidencia.ABIERTA;    // inicia abierta
 
     @Column(nullable = false)
-    private LocalDate fecha;
+    private LocalDate fecha;                   // cuando ocurrio
 
-    private LocalDate fechaResolucion;
+    private LocalDate fechaResolucion;         // cuando se resolvio
 
     @Column(length = 800)
-    private String solucion;
+    private String solucion;                   // como se resolvio
 
+    // Usuario que la registro
     @ManyToOne(fetch = FetchType.EAGER, optional = true)
     @JoinColumn(name = "registrado_por_id")
     private Usuario registradoPor;
 
-    private LocalDateTime fechaRegistro = LocalDateTime.now();
+    private LocalDateTime fechaRegistro = LocalDateTime.now();    // cuando se registro
 
+    // Constructor vacio requerido por JPA
     public Incidencia() {
     }
+
+    // ----- Getters y setters (los usan JPA, los formularios y las vistas) -----
 
     public Long getId() {
         return id;

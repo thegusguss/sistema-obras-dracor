@@ -19,14 +19,15 @@ import pe.dracor.sgsao.service.RequerimientoService;
 
 /** RF-04: requerimientos de clientes. */
 @Controller
-@RequestMapping("/requerimientos")
+@RequestMapping("/requerimientos")             // todas las rutas empiezan con /requerimientos
 public class RequerimientoController {
 
-    private final RequerimientoService service;
-    private final ClienteService clientes;
-    private final PropuestaService propuestas;
-    private final DocumentoService documentos;
+    private final RequerimientoService service;    // reglas de requerimientos
+    private final ClienteService clientes;         // combo de clientes
+    private final PropuestaService propuestas;     // propuestas del requerimiento
+    private final DocumentoService documentos;     // documentos adjuntos
 
+    // Spring inyecta los servicios por constructor
     public RequerimientoController(RequerimientoService service, ClienteService clientes,
                                    PropuestaService propuestas, DocumentoService documentos) {
         this.service = service;
@@ -35,12 +36,14 @@ public class RequerimientoController {
         this.documentos = documentos;
     }
 
+    // GET /requerimientos: lista de requerimientos
     @GetMapping
     public String lista(Model model) {
         model.addAttribute("requerimientos", service.listar());
         return "requerimientos/lista";
     }
 
+    // GET /requerimientos/nuevo: formulario con fecha de recepcion = hoy
     @GetMapping("/nuevo")
     public String nuevo(Model model) {
         Requerimiento r = new Requerimiento();
@@ -48,20 +51,23 @@ public class RequerimientoController {
         return formulario(model, r);
     }
 
+    // GET /requerimientos/{id}: detalle con sus propuestas y documentos
     @GetMapping("/{id}")
     public String detalle(@PathVariable Long id, Model model) {
         model.addAttribute("req", service.obtener(id));
         model.addAttribute("propuestas", propuestas.porRequerimiento(id));
         model.addAttribute("documentos", documentos.deRequerimiento(id));
-        model.addAttribute("tipos", documentos.tiposActivos());
+        model.addAttribute("tipos", documentos.tiposActivos());        // para subir documentos
         return "requerimientos/detalle";
     }
 
+    // GET /requerimientos/{id}/editar: formulario con los datos actuales
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable Long id, Model model) {
         return formulario(model, service.obtener(id));
     }
 
+    // POST /requerimientos/guardar: crea o modifica y abre el detalle
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute("requerimiento") Requerimiento form, Model model, RedirectAttributes ra) {
         try {
@@ -70,14 +76,15 @@ public class RequerimientoController {
             return "redirect:/requerimientos/" + r.getId();
         } catch (ReglaNegocioException e) {
             model.addAttribute("error", e.getMessage());
-            return formulario(model, form);
+            return formulario(model, form);                            // conserva lo escrito
         }
     }
 
+    // Prepara los datos comunes del formulario
     private String formulario(Model model, Requerimiento r) {
         model.addAttribute("requerimiento", r);
-        model.addAttribute("clientes", clientes.activos());
-        model.addAttribute("origenes", OrigenRequerimiento.values());
+        model.addAttribute("clientes", clientes.activos());            // solo clientes activos
+        model.addAttribute("origenes", OrigenRequerimiento.values());  // opciones de origen
         return "requerimientos/form";
     }
 }

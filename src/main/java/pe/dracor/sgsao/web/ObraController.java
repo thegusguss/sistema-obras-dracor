@@ -28,19 +28,20 @@ import pe.dracor.sgsao.service.UsuarioService;
 
 /** RF-09, RF-12 y RF-17: obras, detalle de avance y cierre. */
 @Controller
-@RequestMapping("/obras")
+@RequestMapping("/obras")                      // todas las rutas empiezan con /obras
 public class ObraController {
 
-    private final ObraService service;
-    private final ClienteService clientes;
-    private final PropuestaService propuestas;
-    private final UsuarioService usuarios;
-    private final ActividadService actividades;
-    private final IncidenciaService incidencias;
-    private final EvidenciaService evidencias;
-    private final DocumentoService documentos;
-    private final HistorialService historial;
+    private final ObraService service;             // reglas de obras
+    private final ClienteService clientes;         // combo de clientes
+    private final PropuestaService propuestas;     // propuestas aceptadas
+    private final UsuarioService usuarios;         // jefes y responsables
+    private final ActividadService actividades;    // pestana de actividades
+    private final IncidenciaService incidencias;   // pestana de incidencias
+    private final EvidenciaService evidencias;     // pestana de evidencias
+    private final DocumentoService documentos;     // pestana de documentos
+    private final HistorialService historial;      // pestana de historial
 
+    // Spring inyecta los servicios por constructor
     public ObraController(ObraService service, ClienteService clientes, PropuestaService propuestas,
                           UsuarioService usuarios, ActividadService actividades, IncidenciaService incidencias,
                           EvidenciaService evidencias, DocumentoService documentos, HistorialService historial) {
@@ -55,25 +56,29 @@ public class ObraController {
         this.historial = historial;
     }
 
+    // GET /obras: lista de obras con su avance
     @GetMapping
     public String lista(Model model) {
         model.addAttribute("obras", service.resumenes());
         return "obras/lista";
     }
 
+    // GET /obras/nueva: formulario con codigo sugerido
     @GetMapping("/nueva")
     public String nueva(Model model) {
         Obra o = new Obra();
-        o.setCodigo(service.sugerirCodigo());
-        o.setOrigen(OrigenObra.PROPUESTA_ACEPTADA);
+        o.setCodigo(service.sugerirCodigo());              // siguiente codigo libre
+        o.setOrigen(OrigenObra.PROPUESTA_ACEPTADA);        // origen por defecto
         return formulario(model, o);
     }
 
+    // GET /obras/{id}/editar: formulario con los datos actuales
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable Long id, Model model) {
         return formulario(model, service.obtener(id));
     }
 
+    // POST /obras/guardar: crea o modifica y abre el detalle
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute("obra") Obra form, Model model, RedirectAttributes ra) {
         try {
@@ -86,9 +91,10 @@ public class ObraController {
         }
     }
 
+    // GET /obras/{id}: detalle completo con todas las pestanas
     @GetMapping("/{id}")
     public String detalle(@PathVariable Long id, Model model) {
-        var resumen = service.resumen(id);
+        var resumen = service.resumen(id);                             // obra + indicadores
         Obra o = resumen.getObra();
         model.addAttribute("r", resumen);
         model.addAttribute("obra", o);
@@ -98,13 +104,14 @@ public class ObraController {
         model.addAttribute("documentos", documentos.deObra(id));
         model.addAttribute("historial", historial.deObra(id));
         model.addAttribute("tipos", documentos.tiposActivos());
-        model.addAttribute("siguientes", service.siguientesEstados(o));
-        model.addAttribute("pendientesCierre", service.pendientesDeCierre(id));
+        model.addAttribute("siguientes", service.siguientesEstados(o));        // botones de estado
+        model.addAttribute("pendientesCierre", service.pendientesDeCierre(id)); // que falta para cerrar
         model.addAttribute("responsables", usuarios.activos());
         model.addAttribute("hoy", LocalDate.now());
         return "obras/detalle";
     }
 
+    // POST /obras/{id}/estado: paraliza, reanuda o finaliza la obra
     @PostMapping("/{id}/estado")
     public String estado(@PathVariable Long id, @RequestParam EstadoObra nuevo, RedirectAttributes ra) {
         try {
@@ -116,6 +123,7 @@ public class ObraController {
         return "redirect:/obras/" + id;
     }
 
+    // POST /obras/{id}/cerrar: cierre formal con conformidad (RF-17)
     @PostMapping("/{id}/cerrar")
     public String cerrar(@PathVariable Long id,
                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaTermino,
@@ -129,10 +137,12 @@ public class ObraController {
         return "redirect:/obras/" + id;
     }
 
+    // Prepara los datos comunes del formulario de obra
     private String formulario(Model model, Obra o) {
         model.addAttribute("obra", o);
         model.addAttribute("clientes", clientes.activos());
-        model.addAttribute("propuestas", propuestas.aceptadas());
+        model.addAttribute("propuestas", propuestas.aceptadas());      // solo aceptadas
+        // Jefe de obra: solo usuarios con perfil jefe de proyecto o administrador
         model.addAttribute("jefes", usuarios.activos().stream()
                 .filter(u -> u.tieneRol(Rol.JEFE_PROYECTO) || u.tieneRol(Rol.ADMINISTRADOR)).toList());
         model.addAttribute("origenes", OrigenObra.values());

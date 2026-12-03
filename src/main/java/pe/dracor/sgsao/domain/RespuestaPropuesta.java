@@ -7,36 +7,42 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
-@Entity
-@Table(name = "respuestas_propuesta")
+/** RF-06: respuesta u observacion del cliente sobre una propuesta. */
+@Entity                                    // se guarda como tabla en la BD
+@Table(name = "respuestas_propuesta")      // nombre de la tabla
 public class RespuestaPropuesta {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id                                                    // clave primaria
+    @GeneratedValue(strategy = GenerationType.IDENTITY)    // autoincremental
     private Long id;
 
+    // Propuesta a la que responde (obligatoria)
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "propuesta_id")
     private Propuesta propuesta;
 
-    @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.STRING)               // se guarda el nombre del enum
     @Column(nullable = false, length = 20)
-    private TipoRespuesta tipo;
+    private TipoRespuesta tipo;                // RESPUESTA u OBSERVACION
 
     @Column(nullable = false)
-    private LocalDate fecha;
+    private LocalDate fecha;                   // fecha en que respondio el cliente
 
     @Column(nullable = false, length = 1500)
-    private String detalle;
+    private String detalle;                    // texto de la respuesta
 
+    // Usuario que la registro en el sistema
     @ManyToOne(fetch = FetchType.EAGER, optional = true)
     @JoinColumn(name = "registrado_por_id")
     private Usuario registradoPor;
 
-    private LocalDateTime fechaRegistro = LocalDateTime.now();
+    private LocalDateTime fechaRegistro = LocalDateTime.now();    // cuando se registro
 
+    // Constructor vacio requerido por JPA
     public RespuestaPropuesta() {
     }
+
+    // ----- Getters y setters (los usan JPA, los formularios y las vistas) -----
 
     public Long getId() {
         return id;

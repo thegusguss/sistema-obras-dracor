@@ -16,12 +16,13 @@ import pe.dracor.sgsao.repository.UsuarioRepository;
 @Service
 public class ActividadService {
 
-    private final ActividadRepository repo;
-    private final ObraRepository obras;
-    private final UsuarioRepository usuarios;
-    private final ObraService obraService;
-    private final HistorialService historial;
+    private final ActividadRepository repo;    // tabla de actividades
+    private final ObraRepository obras;        // obra de la actividad
+    private final UsuarioRepository usuarios;  // responsables
+    private final ObraService obraService;     // recalcula el estado de la obra
+    private final HistorialService historial;  // auditoria
 
+    // Spring inyecta las dependencias por constructor
     public ActividadService(ActividadRepository repo, ObraRepository obras, UsuarioRepository usuarios,
                             ObraService obraService, HistorialService historial) {
         this.repo = repo;
@@ -31,22 +32,28 @@ public class ActividadService {
         this.historial = historial;
     }
 
+    // Actividades de una obra en orden de cronograma
     @Transactional(readOnly = true)
     public List<Actividad> deObra(Long obraId) {
         return repo.findByObraIdOrderByFechaInicioAscIdAsc(obraId);
     }
 
+    // Busca una actividad por id o lanza error si no existe
     @Transactional(readOnly = true)
     public Actividad obtener(Long id) {
         return repo.findById(id).orElseThrow(() -> new ReglaNegocioException("La actividad no existe."));
     }
 
+    /** Crea o modifica una actividad validando fechas, peso y responsable. */
     @Transactional
     public Actividad guardar(Actividad form, Long obraId) {
-        boolean nuevo = form.getId() == null;
+        boolean nuevo = form.getId() == null;                          // sin id = nueva
         Actividad a = nuevo ? new Actividad() : obtener(form.getId());
+        // Al crear se busca la obra; al editar se usa la que ya tiene
         Obra obra = nuevo ? obras.findById(obraId).orElseThrow(() -> new ReglaNegocioException("La obra no existe."))
                 : a.getObra();
+
+        // --- Validaciones ---
         if (obra.getEstado() == EstadoObra.CERRADA) {
             throw new ReglaNegocioException("La obra está cerrada: no se pueden modificar sus actividades.");
         }
@@ -59,11 +66,12 @@ public class ActividadService {
         if (form.getFechaFin().isBefore(form.getFechaInicio())) {
             throw new ReglaNegocioException("La fecha de fin de la actividad no puede ser anterior a la de inicio.");
         }
+        // RN-09: la actividad debe caer dentro del plazo de la obra
         if (form.getFechaInicio().isBefore(obra.getFechaInicio()) || form.getFechaFin().isAfter(obra.getFechaFin())) {
             throw new ReglaNegocioException("Las fechas de la actividad deben estar dentro del plazo de la obra ("
                     + obra.getFechaInicio() + " a " + obra.getFechaFin() + ").");
         }
-        if (form.getPeso() < 1 || form.getPeso() > 100) {
+        if (form.getPeso() < 1 || form.getPeso() > 100) {              // peso para el avance ponderado
             throw new ReglaNegocioException("El peso de la actividad debe estar entre 1 y 100.");
         }
         if (form.getResponsable() == null || form.getResponsable().getId() == null) {
@@ -74,7 +82,10 @@ public class ActividadService {
         if (!resp.isActivo()) {
             throw new ReglaNegocioException("El responsable seleccionado está desactivado.");
         }
+        // Guarda el responsable anterior para dejar constancia si cambia
         String respAnterior = (!nuevo && a.getResponsable() != null) ? a.getResponsable().getNombreCompleto() : null;
+
+        // --- Copia los datos a la entidad ---
         a.setObra(obra);
         a.setNombre(form.getNombre().trim());
         a.setDescripcion(form.getDescripcion() == null || form.getDescripcion().isBlank() ? null : form.getDescripcion().trim());
@@ -83,10 +94,12 @@ public class ActividadService {
         a.setFechaFin(form.getFechaFin());
         a.setPeso(form.getPeso());
         if (nuevo) {
-            a.setAvance(0);
+            a.setAvance(0);                                            // toda actividad inicia en 0 %
             a.setUltimaActualizacion(LocalDateTime.now());
         }
         a = repo.save(a);
+
+        // --- Historial y recalculo del estado de la obra ---
         String detalle = (nuevo ? "Se planificó la actividad «" : "Se modificó la actividad «") + a.getNombre()
                 + "» (responsable: " + resp.getNombreCompleto() + ", peso " + a.getPeso() + ").";
         if (respAnterior != null && !respAnterior.equals(resp.getNombreCompleto())) {
@@ -97,6 +110,7 @@ public class ActividadService {
         return a;
     }
 
+    /** Cambia el responsable de una actividad sin tocar sus demas datos. */
     @Transactional
     public void reasignar(Long actividadId, Long responsableId) {
         Actividad a = obtener(actividadId);
@@ -128,7 +142,7 @@ public class ActividadService {
         if (texto == null || texto.isBlank()) {
             throw new ReglaNegocioException("Escriba la justificación de la actividad.");
         }
-        a.setJustificada(true);
+        a.setJustificada(true);                                        // ya no cuenta como vencida
         a.setJustificacion(texto.trim());
         repo.save(a);
         historial.registrar("Actividad", a.getId(), a.getObra().getId(), "MODIFICACION",

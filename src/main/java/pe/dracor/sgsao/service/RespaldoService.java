@@ -29,17 +29,19 @@ import org.springframework.stereotype.Service;
 public class RespaldoService {
 
     private static final Logger LOG = LoggerFactory.getLogger(RespaldoService.class);
+    // Sello de fecha y hora para el nombre del ZIP
     private static final DateTimeFormatter SELLO = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
 
-    private final boolean activo;
-    private final Path carpetaRespaldos;
-    private final Path carpetaArchivos;
-    private final String mysqldump;
-    private final String urlBd;
-    private final String usuarioBd;
-    private final String claveBd;
-    private final int conservar;
+    private final boolean activo;              // respaldo automatico encendido
+    private final Path carpetaRespaldos;       // donde se guardan los ZIP
+    private final Path carpetaArchivos;        // carpeta uploads a respaldar
+    private final String mysqldump;            // ruta del ejecutable mysqldump
+    private final String urlBd;                // URL JDBC de la base de datos
+    private final String usuarioBd;            // usuario de MySQL
+    private final String claveBd;              // clave de MySQL
+    private final int conservar;               // cuantos respaldos se guardan
 
+    // Lee toda la configuracion desde application.properties
     public RespaldoService(@Value("${dracor.respaldo.activo:true}") boolean activo,
                            @Value("${dracor.respaldo.dir:backups}") String carpetaRespaldos,
                            @Value("${dracor.uploads.dir:uploads}") String carpetaArchivos,
@@ -52,7 +54,7 @@ public class RespaldoService {
         this.carpetaRespaldos = Paths.get(carpetaRespaldos).toAbsolutePath().normalize();
         this.carpetaArchivos = Paths.get(carpetaArchivos).toAbsolutePath().normalize();
         this.mysqldump = mysqldump;
-        this.conservar = Math.max(conservar, 1);
+        this.conservar = Math.max(conservar, 1);           // al menos 1 respaldo
         this.urlBd = urlBd;
         this.usuarioBd = usuarioBd;
         this.claveBd = claveBd;
@@ -62,27 +64,29 @@ public class RespaldoService {
     @Scheduled(cron = "${dracor.respaldo.cron:0 0 23 * * *}")
     public void respaldoProgramado() {
         if (!activo) {
-            return;
+            return;                                        // respaldo desactivado
         }
         try {
             Path zip = generarRespaldo();
             LOG.info("Respaldo generado: {}", zip);
         } catch (Exception e) {
-            LOG.error("No se pudo generar el respaldo diario", e);
+            LOG.error("No se pudo generar el respaldo diario", e);  // no detiene el sistema
         }
     }
 
     /** Genera el respaldo y devuelve la ruta del ZIP creado. */
     public synchronized Path generarRespaldo() throws IOException, InterruptedException {
-        Files.createDirectories(carpetaRespaldos);
+        Files.createDirectories(carpetaRespaldos);         // crea la carpeta si no existe
         Path zip = carpetaRespaldos.resolve("respaldo_dracor_" + LocalDateTime.now().format(SELLO) + ".zip");
-        Path sql = Files.createTempFile("dracor_db_", ".sql");
+        Path sql = Files.createTempFile("dracor_db_", ".sql");     // volcado temporal
         try {
-            boolean conBd = volcarBaseDeDatos(sql);
+            boolean conBd = volcarBaseDeDatos(sql);        // ejecuta mysqldump
             try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(zip))) {
+                // 1) Agrega el volcado SQL si se pudo generar
                 if (conBd) {
                     agregar(out, sql, nombreBaseDeDatos() + ".sql");
                 }
+                // 2) Agrega todos los archivos de uploads conservando sus carpetas
                 if (Files.isDirectory(carpetaArchivos)) {
                     try (Stream<Path> archivos = Files.walk(carpetaArchivos)) {
                         for (Path p : (Iterable<Path>) archivos.filter(Files::isRegularFile)::iterator) {
@@ -92,15 +96,17 @@ public class RespaldoService {
                 }
             }
         } finally {
-            Files.deleteIfExists(sql);
+            Files.deleteIfExists(sql);                     // borra el temporal siempre
         }
-        depurarAntiguos();
+        depurarAntiguos();                                 // elimina respaldos viejos
         return zip;
     }
 
+    // Ejecuta mysqldump y escribe el SQL en "destino"; devuelve false si no se pudo
     private boolean volcarBaseDeDatos(Path destino) throws IOException, InterruptedException {
         // Se usa la ruta configurada; para buscarlo en el PATH, configure solo "mysqldump"
         String ejecutable = mysqldump;
+        // Parametros: servidor, usuario, volcado consistente y codificacion UTF-8
         List<String> cmd = new ArrayList<>(List.of(ejecutable, "--host=" + host(), "--port=" + puerto(),
                 "--user=" + usuarioBd, "--single-transaction", "--routines", "--default-character-set=utf8mb4",
                 "--result-file=" + destino, nombreBaseDeDatos()));
@@ -110,32 +116,35 @@ public class RespaldoService {
         }
         Process proceso;
         try {
-            proceso = pb.start();
+            proceso = pb.start();                          // inicia mysqldump
         } catch (IOException e) {
             LOG.warn("No se encontró mysqldump ({}); el respaldo solo incluirá los archivos adjuntos.", ejecutable);
             return false;
         }
-        String salida = new String(proceso.getInputStream().readAllBytes());
-        if (!proceso.waitFor(5, TimeUnit.MINUTES)) {
+        String salida = new String(proceso.getInputStream().readAllBytes());   // mensajes del proceso
+        if (!proceso.waitFor(5, TimeUnit.MINUTES)) {       // espera maximo 5 minutos
             proceso.destroyForcibly();
             LOG.warn("mysqldump tardó demasiado; se omite el volcado de la base de datos.");
             return false;
         }
-        if (proceso.exitValue() != 0) {
+        if (proceso.exitValue() != 0) {                    // codigo distinto de 0 = error
             LOG.warn("mysqldump terminó con código {}: {}", proceso.exitValue(), salida.trim());
             return false;
         }
         return true;
     }
 
+    // Copia un archivo dentro del ZIP con el nombre indicado
     private void agregar(ZipOutputStream out, Path archivo, String nombre) throws IOException {
         out.putNextEntry(new ZipEntry(nombre));
         Files.copy(archivo, (OutputStream) out);
         out.closeEntry();
     }
 
+    // Conserva los N respaldos mas recientes y borra el resto
     private void depurarAntiguos() throws IOException {
         try (Stream<Path> zips = Files.list(carpetaRespaldos)) {
+            // El sello de fecha en el nombre permite ordenar del mas nuevo al mas viejo
             List<Path> lista = zips
                     .filter(p -> p.getFileName().toString().startsWith("respaldo_dracor_"))
                     .sorted(Comparator.comparing(Path::getFileName).reversed())
@@ -146,23 +155,28 @@ public class RespaldoService {
         }
     }
 
-    // jdbc:mysql://host:puerto/base?parametros
+    // ----- Lectura de la URL JDBC: jdbc:mysql://host:puerto/base?parametros -----
+
+    // Quita "jdbc:mysql://" y los parametros: queda "host:puerto/base"
     private String sinPrefijo() {
         String s = urlBd.substring(urlBd.indexOf("//") + 2);
         int q = s.indexOf('?');
         return q >= 0 ? s.substring(0, q) : s;
     }
 
+    // Nombre de la base de datos (lo que va despues de la barra)
     String nombreBaseDeDatos() {
         String s = sinPrefijo();
         return s.substring(s.indexOf('/') + 1);
     }
 
+    // Servidor (antes de los dos puntos)
     String host() {
         String hp = sinPrefijo().split("/")[0];
         return hp.contains(":") ? hp.substring(0, hp.indexOf(':')) : hp;
     }
 
+    // Puerto (despues de los dos puntos); 3306 si no se indica
     String puerto() {
         String hp = sinPrefijo().split("/")[0];
         return hp.contains(":") ? hp.substring(hp.indexOf(':') + 1) : "3306";

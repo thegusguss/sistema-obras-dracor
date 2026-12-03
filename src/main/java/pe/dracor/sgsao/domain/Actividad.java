@@ -7,47 +7,53 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
-@Entity
-@Table(name = "actividades")
+/** RF-10: tarea planificada dentro de una obra, con responsable, plazo y peso. */
+@Entity                                    // se guarda como tabla en la BD
+@Table(name = "actividades")               // nombre de la tabla
 public class Actividad {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id                                                    // clave primaria
+    @GeneratedValue(strategy = GenerationType.IDENTITY)    // autoincremental
     private Long id;
 
+    // Obra a la que pertenece (obligatoria)
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "obra_id")
     private Obra obra;
 
     @Column(nullable = false, length = 150)
-    private String nombre;
+    private String nombre;                     // nombre de la actividad
 
     @Column(length = 600)
-    private String descripcion;
+    private String descripcion;                // detalle opcional
 
+    // Usuario responsable de ejecutarla
     @ManyToOne(fetch = FetchType.EAGER, optional = true)
     @JoinColumn(name = "responsable_id")
     private Usuario responsable;
 
     @Column(nullable = false)
-    private LocalDate fechaInicio;
+    private LocalDate fechaInicio;             // inicio planificado
 
     @Column(nullable = false)
-    private LocalDate fechaFin;
+    private LocalDate fechaFin;                // fin planificado (para alertas)
 
-    private int peso = 1;
+    private int peso = 1;                      // importancia en el avance ponderado (RF-12)
 
-    private int avance;
+    private int avance;                        // avance actual (0 a 100)
 
-    private boolean justificada;
+    private boolean justificada;               // atraso justificado: no cuenta como vencida
 
     @Column(length = 500)
-    private String justificacion;
+    private String justificacion;              // motivo del atraso
 
-    private LocalDateTime ultimaActualizacion;
+    private LocalDateTime ultimaActualizacion; // ultimo avance registrado
 
+    // Constructor vacio requerido por JPA
     public Actividad() {
     }
+
+    // ----- Getters y setters (los usan JPA, los formularios y las vistas) -----
 
     public Long getId() {
         return id;

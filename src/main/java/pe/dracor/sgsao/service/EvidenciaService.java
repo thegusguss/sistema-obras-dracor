@@ -19,14 +19,15 @@ import pe.dracor.sgsao.repository.ObraRepository;
 @Service
 public class EvidenciaService {
 
-    private final EvidenciaRepository repo;
-    private final ObraRepository obras;
-    private final ActividadRepository actividades;
-    private final IncidenciaRepository incidencias;
-    private final AlmacenArchivos almacen;
-    private final HistorialService historial;
-    private final UsuarioActual actual;
+    private final EvidenciaRepository repo;            // tabla de evidencias
+    private final ObraRepository obras;                // obra de la evidencia
+    private final ActividadRepository actividades;     // actividad opcional
+    private final IncidenciaRepository incidencias;    // incidencia opcional
+    private final AlmacenArchivos almacen;             // guarda el archivo en disco
+    private final HistorialService historial;          // auditoria
+    private final UsuarioActual actual;                // quien sube
 
+    // Spring inyecta las dependencias por constructor
     public EvidenciaService(EvidenciaRepository repo, ObraRepository obras, ActividadRepository actividades,
                             IncidenciaRepository incidencias, AlmacenArchivos almacen,
                             HistorialService historial, UsuarioActual actual) {
@@ -39,42 +40,51 @@ public class EvidenciaService {
         this.actual = actual;
     }
 
+    // Evidencias de una obra
     @Transactional(readOnly = true)
     public List<Evidencia> deObra(Long obraId) {
         return repo.findByObraIdOrderByIdDesc(obraId);
     }
 
+    // Evidencias de una actividad
     @Transactional(readOnly = true)
     public List<Evidencia> deActividad(Long actividadId) {
         return repo.findByActividadIdOrderByIdDesc(actividadId);
     }
 
+    // Busca una evidencia por id o lanza error si no existe
     @Transactional(readOnly = true)
     public Evidencia obtener(Long id) {
         return repo.findById(id).orElseThrow(() -> new ReglaNegocioException("La evidencia no existe."));
     }
 
+    /** Guarda el archivo y registra la evidencia ligada a la obra (y opcionalmente a actividad/incidencia). */
     @Transactional
     public Evidencia subir(Long obraId, Long actividadId, Long incidenciaId, String descripcion, MultipartFile archivo) {
         Obra obra = obras.findById(obraId).orElseThrow(() -> new ReglaNegocioException("La obra no existe."));
-        if (obra.getEstado() == EstadoObra.CERRADA) {
+        if (obra.getEstado() == EstadoObra.CERRADA) {                  // obra en solo lectura
             throw new ReglaNegocioException("La obra está cerrada: no se pueden adjuntar evidencias.");
         }
         Actividad act = null;
         Incidencia inc = null;
+        // Si se indica actividad, debe existir y ser de la misma obra
         if (actividadId != null) {
             act = actividades.findById(actividadId).orElseThrow(() -> new ReglaNegocioException("La actividad no existe."));
             if (!act.getObra().getId().equals(obraId)) {
                 throw new ReglaNegocioException("La actividad no pertenece a la obra.");
             }
         }
+        // Si se indica incidencia, debe existir y ser de la misma obra
         if (incidenciaId != null) {
             inc = incidencias.findById(incidenciaId).orElseThrow(() -> new ReglaNegocioException("La incidencia no existe."));
             if (!inc.getObra().getId().equals(obraId)) {
                 throw new ReglaNegocioException("La incidencia no pertenece a la obra.");
             }
         }
+        // Valida tipo/tamano y copia el archivo a uploads
         AlmacenArchivos.Guardado g = almacen.guardar(archivo);
+
+        // --- Registra la evidencia en la BD ---
         Evidencia e = new Evidencia();
         e.setObra(obra);
         e.setActividad(act);
@@ -96,11 +106,11 @@ public class EvidenciaService {
     /** RN-17: las evidencias no se eliminan; se anulan indicando el motivo. */
     @Transactional
     public void anular(Long id, String motivo) {
-        if (motivo == null || motivo.isBlank()) {
+        if (motivo == null || motivo.isBlank()) {                      // motivo obligatorio
             throw new ReglaNegocioException("Indique el motivo de la anulación.");
         }
         Evidencia e = obtener(id);
-        if (e.isAnulada()) {
+        if (e.isAnulada()) {                                           // no se anula dos veces
             throw new ReglaNegocioException("La evidencia ya está anulada.");
         }
         if (e.getObra().getEstado() == EstadoObra.CERRADA) {
@@ -113,6 +123,7 @@ public class EvidenciaService {
                 "Se anuló la evidencia «" + e.getArchivoOriginal() + "». Motivo: " + e.getMotivoAnulacion());
     }
 
+    // Archivo fisico de la evidencia (para verlo o descargarlo)
     public Resource recurso(Evidencia e) {
         return almacen.cargar(e.getArchivoGuardado());
     }

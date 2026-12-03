@@ -11,11 +11,12 @@ import pe.dracor.sgsao.repository.RequerimientoRepository;
 @Service
 public class RequerimientoService {
 
-    private final RequerimientoRepository repo;
-    private final ClienteRepository clientes;
-    private final HistorialService historial;
-    private final UsuarioActual actual;
+    private final RequerimientoRepository repo;    // tabla de requerimientos
+    private final ClienteRepository clientes;      // para validar el cliente elegido
+    private final HistorialService historial;      // auditoria de cambios
+    private final UsuarioActual actual;            // usuario que registra
 
+    // Spring inyecta las dependencias por constructor
     public RequerimientoService(RequerimientoRepository repo, ClienteRepository clientes,
                                 HistorialService historial, UsuarioActual actual) {
         this.repo = repo;
@@ -24,19 +25,24 @@ public class RequerimientoService {
         this.actual = actual;
     }
 
+    // Lista todos los requerimientos (los mas recientes primero)
     @Transactional(readOnly = true)
     public List<Requerimiento> listar() {
         return repo.findAllByOrderByFechaRecepcionDescIdDesc();
     }
 
+    // Busca un requerimiento por id o lanza error si no existe
     @Transactional(readOnly = true)
     public Requerimiento obtener(Long id) {
         return repo.findById(id).orElseThrow(() -> new ReglaNegocioException("El requerimiento no existe."));
     }
 
+    /** Crea o modifica un requerimiento despues de validar sus datos. */
     @Transactional
     public Requerimiento guardar(Requerimiento form) {
-        boolean nuevo = form.getId() == null;
+        boolean nuevo = form.getId() == null;          // sin id = registro nuevo
+
+        // --- Validaciones de campos obligatorios ---
         if (form.getCliente() == null || form.getCliente().getId() == null) {
             throw new ReglaNegocioException("Seleccione el cliente o la entidad.");
         }
@@ -49,20 +55,25 @@ public class RequerimientoService {
         if (form.getFechaRecepcion() == null) {
             throw new ReglaNegocioException("Ingrese la fecha de recepción.");
         }
+        // La fecha limite no puede ser antes de la recepcion
         if (form.getFechaLimite() != null && form.getFechaLimite().isBefore(form.getFechaRecepcion())) {
             throw new ReglaNegocioException("La fecha límite no puede ser anterior a la fecha de recepción.");
         }
+
+        // --- Copia los datos del formulario a la entidad ---
         Requerimiento r = nuevo ? new Requerimiento() : obtener(form.getId());
         r.setCliente(clientes.findById(form.getCliente().getId())
                 .orElseThrow(() -> new ReglaNegocioException("El cliente seleccionado no existe.")));
-        r.setDescripcion(form.getDescripcion().trim());
+        r.setDescripcion(form.getDescripcion().trim());    // quita espacios sobrantes
         r.setOrigen(form.getOrigen());
         r.setFechaRecepcion(form.getFechaRecepcion());
         r.setFechaLimite(form.getFechaLimite());
         if (nuevo) {
-            r.setRegistradoPor(actual.get());
+            r.setRegistradoPor(actual.get());              // solo se fija al crear
         }
-        r = repo.save(r);
+        r = repo.save(r);                                  // inserta o actualiza
+
+        // Deja constancia en el historial con el codigo REQ-0001
         historial.registrar("Requerimiento", r.getId(), null, nuevo ? "CREACION" : "MODIFICACION",
                 (nuevo ? "Se registró el requerimiento " : "Se modificó el requerimiento ") + String.format("REQ-%04d", r.getId())
                         + " del cliente " + r.getCliente().getRazonSocial());

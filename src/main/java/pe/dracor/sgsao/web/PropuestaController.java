@@ -36,7 +36,7 @@ public class PropuestaController {
         this.documentos = documentos;
     }
 
-    // GET /propuestas?estado=...: lista con filtro opcional por estado
+    // GET /propuestas?estado=...: lista con filtro opcional por estado (RF-05)
     @GetMapping
     public String lista(@RequestParam(required = false) EstadoPropuesta estado, Model model) {
         model.addAttribute("propuestas", service.listar(estado));
@@ -45,7 +45,7 @@ public class PropuestaController {
         return "propuestas/lista";
     }
 
-    // GET /propuestas/nueva?requerimientoId=..: formulario (puede venir del requerimiento)
+    // GET /propuestas/nueva?requerimientoId=..: formulario (puede venir del requerimiento) (RF-05)
     @GetMapping("/nueva")
     public String nueva(@RequestParam(required = false) Long requerimientoId, Model model) {
         Propuesta p = new Propuesta();
@@ -55,7 +55,7 @@ public class PropuestaController {
         return formulario(model, p);
     }
 
-    // GET /propuestas/{id}: detalle con respuestas, documentos y acciones posibles
+    // GET /propuestas/{id}: detalle con respuestas, documentos y acciones posibles (RF-05, RF-06)
     @GetMapping("/{id}")
     public String detalle(@PathVariable Long id, Model model) {
         Propuesta p = service.obtener(id);
@@ -70,13 +70,13 @@ public class PropuestaController {
         return "propuestas/detalle";
     }
 
-    // GET /propuestas/{id}/editar: formulario con los datos actuales
+    // GET /propuestas/{id}/editar: formulario con los datos actuales (RF-05)
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable Long id, Model model) {
         return formulario(model, service.obtener(id));
     }
 
-    // POST /propuestas/guardar: crea o modifica y abre el detalle
+    // POST /propuestas/guardar: crea o modifica y abre el detalle (RF-05)
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute("propuesta") Propuesta form, Model model, RedirectAttributes ra) {
         try {
@@ -89,7 +89,7 @@ public class PropuestaController {
         }
     }
 
-    // POST /propuestas/{id}/estado: cambia el estado (enviar, aceptar, rechazar...)
+    // POST /propuestas/{id}/estado: cambia el estado (enviar, aceptar, rechazar...) (RF-05)
     @PostMapping("/{id}/estado")
     public String estado(@PathVariable Long id, @RequestParam EstadoPropuesta nuevo, RedirectAttributes ra) {
         try {
@@ -115,7 +115,7 @@ public class PropuestaController {
         return "redirect:/propuestas/" + id;
     }
 
-    // Prepara los datos comunes del formulario
+    // Prepara los datos comunes del formulario (RF-05)
     private String formulario(Model model, Propuesta p) {
         model.addAttribute("propuesta", p);
         model.addAttribute("requerimientos", requerimientos.listar());     // combo de requerimientos

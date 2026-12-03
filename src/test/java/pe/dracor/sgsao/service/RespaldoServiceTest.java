@@ -25,6 +25,7 @@ class RespaldoServiceTest {
                 mysqldump, conservar, URL, "root", "");
     }
 
+    // RNF-08: lee servidor, puerto y base de la URL
     @Test
     void leeLosDatosDeConexionDeLaUrl() {
         RespaldoService s = servicio("mysqldump", 14);
@@ -33,6 +34,7 @@ class RespaldoServiceTest {
         assertEquals("3307", s.puerto());
     }
 
+    // RNF-08: el ZIP incluye adjuntos y borra los viejos
     @Test
     void incluyeLosArchivosAdjuntosYConservaSoloLosUltimos() throws Exception {
         Path uploads = Files.createDirectories(tmp.resolve("uploads/2026"));

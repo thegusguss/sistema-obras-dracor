@@ -29,7 +29,7 @@ public class AvanceController {
         this.actividades = actividades;
     }
 
-    // GET /avances/actividad/{id}: formulario de avance con el historial previo
+    // GET /avances/actividad/{id}: formulario de avance con el historial previo (RF-11)
     @GetMapping("/actividad/{id}")
     public String formulario(@PathVariable Long id, Model model) {
         Actividad a = actividades.obtener(id);
@@ -39,7 +39,7 @@ public class AvanceController {
         return "avances/form";
     }
 
-    // POST /avances/actividad/{id}: guarda el nuevo porcentaje de avance
+    // POST /avances/actividad/{id}: guarda el nuevo porcentaje de avance (RF-11)
     @PostMapping("/actividad/{id}")
     public String registrar(@PathVariable Long id, @RequestParam(required = false) Integer porcentaje,
                             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,

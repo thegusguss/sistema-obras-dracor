@@ -31,7 +31,7 @@ public class ActividadController {
         this.usuarios = usuarios;
     }
 
-    // GET /actividades/nueva?obraId=..: formulario vacio ligado a la obra
+    // GET /actividades/nueva?obraId=..: formulario vacio ligado a la obra (RF-10)
     @GetMapping("/nueva")
     public String nueva(@RequestParam Long obraId, Model model) {
         Actividad a = new Actividad();
@@ -39,13 +39,13 @@ public class ActividadController {
         return formulario(model, a);
     }
 
-    // GET /actividades/{id}/editar: formulario con los datos actuales
+    // GET /actividades/{id}/editar: formulario con los datos actuales (RF-10)
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable Long id, Model model) {
         return formulario(model, service.obtener(id));
     }
 
-    // POST /actividades/guardar: crea o modifica la actividad
+    // POST /actividades/guardar: crea o modifica la actividad (RF-10)
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute("actividad") Actividad form, @RequestParam Long obraId,
                           Model model, RedirectAttributes ra) {
@@ -60,7 +60,7 @@ public class ActividadController {
         }
     }
 
-    // POST /actividades/{id}/reasignar: cambia el responsable de la actividad
+    // POST /actividades/{id}/reasignar: cambia el responsable de la actividad (RF-10)
     @PostMapping("/{id}/reasignar")
     public String reasignar(@PathVariable Long id, @RequestParam Long obraId,
                             @RequestParam(required = false) Long responsableId, RedirectAttributes ra) {
@@ -73,7 +73,7 @@ public class ActividadController {
         return "redirect:/obras/" + obraId;
     }
 
-    // POST /actividades/{id}/justificar: explica un atraso (deja de contar como vencida)
+    // POST /actividades/{id}/justificar: explica un atraso (deja de contar como vencida) (RF-10)
     @PostMapping("/{id}/justificar")
     public String justificar(@PathVariable Long id, @RequestParam Long obraId, @RequestParam String texto,
                              RedirectAttributes ra) {
@@ -86,7 +86,7 @@ public class ActividadController {
         return "redirect:/obras/" + obraId;
     }
 
-    // Prepara los datos comunes del formulario de actividad
+    // Prepara los datos comunes del formulario de actividad (RF-10)
     private String formulario(Model model, Actividad a) {
         model.addAttribute("actividad", a);
         model.addAttribute("responsables", usuarios.activos());    // combo de responsables

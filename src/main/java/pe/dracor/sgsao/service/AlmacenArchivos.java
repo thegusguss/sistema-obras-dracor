@@ -54,7 +54,7 @@ public class AlmacenArchivos {
         }
     }
 
-    /** Valida el archivo y lo copia a uploads/AÑO/UUID.ext. */
+    /** Valida el archivo y lo copia a uploads/AÑO/UUID.ext. (RF-07, RF-14) */
     public Guardado guardar(MultipartFile archivo) {
         // --- Validaciones: que exista y no pase de 10 MB ---
         if (archivo == null || archivo.isEmpty()) {
@@ -111,7 +111,7 @@ public class AlmacenArchivos {
         });
     }
 
-    /** Devuelve el archivo guardado para descargarlo o mostrarlo. */
+    /** Devuelve el archivo guardado para descargarlo o mostrarlo. (RF-07, RF-14) */
     public Resource cargar(String guardado) {
         Path ruta = raiz.resolve(guardado).normalize();
         // Evita salir de la carpeta uploads (ataques con "../") y verifica que exista

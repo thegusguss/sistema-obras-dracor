@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- RF-18: panel de obras (indicadores, estados y alertas) | PanelController -> DashboardService -->
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, 'panel', ~{::section})}">
 <head><title>Panel de obras · DRACOR</title></head>
 <body>
@@ -6,6 +7,7 @@
     <h1 class="page-title">Panel de obras</h1>
     <p class="page-sub">Situación general de las obras y alertas del día.</p>
 
+    <!-- Indicadores principales (RF-18) -->
     <div class="row g-3 mb-3">
         <div class="col-6 col-lg-3"><div class="card kpi info"><div class="card-body"><div class="lbl">Obras registradas</div><div class="num" th:text="${panel.totalObras}">0</div></div></div></div>
         <div class="col-6 col-lg-3"><div class="card kpi ok"><div class="card-body"><div class="lbl">Avance promedio</div><div class="num"><span th:text="${#numbers.formatDecimal(panel.avancePromedio,1,1,'POINT')}">0</span>%</div></div></div></div>
@@ -14,6 +16,7 @@
     </div>
 
     <div class="row g-3 mb-3">
+        <!-- Obras por estado (RF-18) -->
         <div class="col-lg-4">
             <div class="card h-100">
                 <div class="card-header">Obras por estado</div>
@@ -24,6 +27,7 @@
                 </ul>
             </div>
         </div>
+        <!-- Propuestas por estado (RF-05) -->
         <div class="col-lg-4">
             <div class="card h-100">
                 <div class="card-header">Propuestas por estado</div>
@@ -34,6 +38,7 @@
                 </ul>
             </div>
         </div>
+        <!-- Alertas de actividades (RF-16) -->
         <div class="col-lg-4">
             <div class="card h-100">
                 <div class="card-header">Alertas de actividades</div>
@@ -52,6 +57,7 @@
         </div>
     </div>
 
+    <!-- Obras en curso con su avance (RF-12) -->
     <div class="card">
         <div class="card-header d-flex justify-content-between"><span>Obras en curso</span><a th:href="@{/obras}" class="small">Ver todas</a></div>
         <div class="table-responsive">

@@ -27,25 +27,25 @@ public class UsuarioService {
         this.actual = actual;
     }
 
-    // Todos los usuarios
+    // Todos los usuarios (RF-02)
     @Transactional(readOnly = true)
     public List<Usuario> listar() {
         return repo.findAllByOrderByApellidosAscNombresAsc();
     }
 
-    // Usuarios activos (para asignar responsables)
+    // Usuarios activos (para asignar responsables) (RF-02)
     @Transactional(readOnly = true)
     public List<Usuario> activos() {
         return repo.findByActivoTrueOrderByApellidosAscNombresAsc();
     }
 
-    // Busca un usuario por id o lanza error si no existe
+    // Busca un usuario por id o lanza error si no existe (RF-02)
     @Transactional(readOnly = true)
     public Usuario obtener(Long id) {
         return repo.findById(id).orElseThrow(() -> new ReglaNegocioException("El usuario no existe."));
     }
 
-    /** Crea o modifica un usuario; la clave solo se cambia si se escribe una nueva. */
+    /** Crea o modifica un usuario; la clave solo se cambia si se escribe una nueva. (RF-02) */
     @Transactional
     public Usuario guardar(Usuario form, String passwordPlano, Set<Rol> roles) {
         boolean nuevo = form.getId() == null;                              // sin id = nuevo
@@ -103,7 +103,7 @@ public class UsuarioService {
         return u;
     }
 
-    // RN-03: los usuarios no se eliminan, se activan o desactivan
+    // RN-03: los usuarios no se eliminan, se activan o desactivan (RF-02)
     @Transactional
     public void cambiarEstado(Long id) {
         Usuario u = obtener(id);
@@ -122,7 +122,7 @@ public class UsuarioService {
                 "El usuario " + u.getUsername() + (u.isActivo() ? " fue activado." : " fue desactivado."));
     }
 
-    // true si el texto es null o solo tiene espacios
+    // true si el texto es null o solo tiene espacios (RF-02)
     private boolean blank(String s) {
         return s == null || s.isBlank();
     }

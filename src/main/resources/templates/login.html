@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- RF-01: pantalla de inicio de sesion (usuario y contrasena) | LoginController + SecurityConfig -->
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
@@ -26,6 +27,7 @@
                 </span>
             </div>
             <div class="alert alert-success py-2" th:if="${param.logout}">Sesión cerrada correctamente.</div>
+            <!-- Spring Security procesa este formulario (RF-01) -->
             <form th:action="@{/login}" method="post">
                 <div class="mb-3">
                     <label class="form-label" for="username">Usuario</label>

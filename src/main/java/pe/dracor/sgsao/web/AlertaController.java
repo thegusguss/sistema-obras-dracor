@@ -19,7 +19,7 @@ public class AlertaController {
         this.service = service;
     }
 
-    // GET /alertas: lista de vencidas y por vencer
+    // GET /alertas: lista de vencidas y por vencer (RF-16)
     @GetMapping
     public String alertas(Model model) {
         model.addAttribute("vencidas", service.vencidas());    // ya pasaron su fecha fin

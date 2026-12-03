@@ -30,7 +30,7 @@ public class DashboardService {
         this.incidencias = incidencias;
     }
 
-    /** Calcula todos los indicadores que muestra el panel. */
+    /** Calcula todos los indicadores que muestra el panel. (RF-18) */
     @Transactional(readOnly = true)
     public PanelResumen resumen() {
         List<ObraResumen> todas = obras.resumenes();   // todas las obras con su avance

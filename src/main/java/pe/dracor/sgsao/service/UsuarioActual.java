@@ -18,7 +18,7 @@ public class UsuarioActual {
         this.usuarios = usuarios;
     }
 
-    // Devuelve el usuario logueado, o null si nadie inicio sesion
+    // Devuelve el usuario logueado, o null si nadie inicio sesion (RF-01)
     public Usuario get() {
         // Spring Security guarda la autenticacion de la peticion actual
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -29,7 +29,7 @@ public class UsuarioActual {
         return usuarios.findByUsername(auth.getName()).orElse(null);   // busca en la BD
     }
 
-    // Nombre de usuario para el historial; "sistema" si fue un proceso automatico
+    // Nombre de usuario para el historial; "sistema" si fue un proceso automatico (RF-01)
     public String nombre() {
         Usuario u = get();
         return u == null ? "sistema" : u.getUsername();

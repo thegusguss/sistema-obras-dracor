@@ -24,7 +24,7 @@ public final class ExportadorPdf {
     private ExportadorPdf() {
     }
 
-    /** Convierte la tabla del reporte en los bytes de un archivo PDF. */
+    /** Convierte la tabla del reporte en los bytes de un archivo PDF. (RF-19, RF-20) */
     public static byte[] generar(ReporteTabla tabla) {
         try {
             ByteArrayOutputStream salida = new ByteArrayOutputStream();    // PDF en memoria

@@ -36,14 +36,14 @@ public class RequerimientoController {
         this.documentos = documentos;
     }
 
-    // GET /requerimientos: lista de requerimientos
+    // GET /requerimientos: lista de requerimientos (RF-04)
     @GetMapping
     public String lista(Model model) {
         model.addAttribute("requerimientos", service.listar());
         return "requerimientos/lista";
     }
 
-    // GET /requerimientos/nuevo: formulario con fecha de recepcion = hoy
+    // GET /requerimientos/nuevo: formulario con fecha de recepcion = hoy (RF-04)
     @GetMapping("/nuevo")
     public String nuevo(Model model) {
         Requerimiento r = new Requerimiento();
@@ -51,7 +51,7 @@ public class RequerimientoController {
         return formulario(model, r);
     }
 
-    // GET /requerimientos/{id}: detalle con sus propuestas y documentos
+    // GET /requerimientos/{id}: detalle con sus propuestas y documentos (RF-04)
     @GetMapping("/{id}")
     public String detalle(@PathVariable Long id, Model model) {
         model.addAttribute("req", service.obtener(id));
@@ -61,13 +61,13 @@ public class RequerimientoController {
         return "requerimientos/detalle";
     }
 
-    // GET /requerimientos/{id}/editar: formulario con los datos actuales
+    // GET /requerimientos/{id}/editar: formulario con los datos actuales (RF-04)
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable Long id, Model model) {
         return formulario(model, service.obtener(id));
     }
 
-    // POST /requerimientos/guardar: crea o modifica y abre el detalle
+    // POST /requerimientos/guardar: crea o modifica y abre el detalle (RF-04)
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute("requerimiento") Requerimiento form, Model model, RedirectAttributes ra) {
         try {
@@ -80,7 +80,7 @@ public class RequerimientoController {
         }
     }
 
-    // Prepara los datos comunes del formulario
+    // Prepara los datos comunes del formulario (RF-04)
     private String formulario(Model model, Requerimiento r) {
         model.addAttribute("requerimiento", r);
         model.addAttribute("clientes", clientes.activos());            // solo clientes activos

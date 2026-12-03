@@ -38,7 +38,7 @@ public class ReporteController {
         this.propuestas = propuestas;
     }
 
-    // GET /reportes: menu de reportes disponibles
+    // GET /reportes: menu de reportes disponibles (RF-19, RF-20)
     @GetMapping
     public String indice() {
         return "reportes/indice";
@@ -46,7 +46,7 @@ public class ReporteController {
 
     // ---------- Obras (RF-19) ----------
 
-    // Vista previa en pantalla con filtro por situacion
+    // Vista previa en pantalla con filtro por situacion (RF-19)
     @GetMapping("/obras")
     public String obras(@RequestParam(defaultValue = "TODAS") String filtro, Model model) {
         model.addAttribute("tabla", service.obras(filtro));
@@ -55,13 +55,13 @@ public class ReporteController {
         return "reportes/obras";
     }
 
-    // Descarga el mismo reporte en PDF
+    // Descarga el mismo reporte en PDF (RF-19)
     @GetMapping("/obras/pdf")
     public ResponseEntity<byte[]> obrasPdf(@RequestParam(defaultValue = "TODAS") String filtro) {
         return pdf(service.obras(filtro), "reporte_obras");
     }
 
-    // Descarga el mismo reporte en Excel
+    // Descarga el mismo reporte en Excel (RF-19)
     @GetMapping("/obras/excel")
     public ResponseEntity<byte[]> obrasExcel(@RequestParam(defaultValue = "TODAS") String filtro) {
         return excel(service.obras(filtro), "reporte_obras");
@@ -69,7 +69,7 @@ public class ReporteController {
 
     // ---------- Propuestas (RF-20) ----------
 
-    // Vista previa con filtro opcional por estado
+    // Vista previa con filtro opcional por estado (RF-20)
     @GetMapping("/propuestas")
     public String propuestas(@RequestParam(required = false) EstadoPropuesta estado, Model model) {
         model.addAttribute("tabla", service.propuestas(estado));
@@ -78,11 +78,13 @@ public class ReporteController {
         return "reportes/propuestas";
     }
 
+    // GET /reportes/propuestas/pdf: descarga el reporte de propuestas en PDF (RF-20)
     @GetMapping("/propuestas/pdf")
     public ResponseEntity<byte[]> propuestasPdf(@RequestParam(required = false) EstadoPropuesta estado) {
         return pdf(service.propuestas(estado), "reporte_propuestas");
     }
 
+    // GET /reportes/propuestas/excel: el mismo reporte en Excel (RF-20)
     @GetMapping("/propuestas/excel")
     public ResponseEntity<byte[]> propuestasExcel(@RequestParam(required = false) EstadoPropuesta estado) {
         return excel(service.propuestas(estado), "reporte_propuestas");
@@ -90,7 +92,7 @@ public class ReporteController {
 
     // ---------- Documentos (RF-20) ----------
 
-    // Vista previa filtrada por obra o por propuesta
+    // Vista previa filtrada por obra o por propuesta (RF-20)
     @GetMapping("/documentos")
     public String documentos(@RequestParam(required = false) Long obraId,
                              @RequestParam(required = false) Long propuestaId, Model model) {
@@ -102,12 +104,14 @@ public class ReporteController {
         return "reportes/documentos";
     }
 
+    // GET /reportes/documentos/pdf: descarga el reporte de documentos en PDF (RF-20)
     @GetMapping("/documentos/pdf")
     public ResponseEntity<byte[]> documentosPdf(@RequestParam(required = false) Long obraId,
                                                 @RequestParam(required = false) Long propuestaId) {
         return pdf(service.documentos(obraId, propuestaId), "reporte_documentos");
     }
 
+    // GET /reportes/documentos/excel: el mismo reporte en Excel (RF-20)
     @GetMapping("/documentos/excel")
     public ResponseEntity<byte[]> documentosExcel(@RequestParam(required = false) Long obraId,
                                                   @RequestParam(required = false) Long propuestaId) {
@@ -116,17 +120,17 @@ public class ReporteController {
 
     // ---------- Ayudantes de descarga ----------
 
-    // Genera el PDF y lo devuelve como archivo
+    // Genera el PDF y lo devuelve como archivo (RF-19, RF-20)
     private ResponseEntity<byte[]> pdf(ReporteTabla t, String nombre) {
         return descarga(ExportadorPdf.generar(t), MediaType.APPLICATION_PDF, nombre + ".pdf");
     }
 
-    // Genera el Excel y lo devuelve como archivo
+    // Genera el Excel y lo devuelve como archivo (RF-19, RF-20)
     private ResponseEntity<byte[]> excel(ReporteTabla t, String nombre) {
         return descarga(ExportadorExcel.generar(t), XLSX, nombre + ".xlsx");
     }
 
-    // Respuesta HTTP que el navegador descarga (Content-Disposition: attachment)
+    // Respuesta HTTP que el navegador descarga (Content-Disposition: attachment) (RF-19, RF-20)
     private ResponseEntity<byte[]> descarga(byte[] datos, MediaType tipo, String archivo) {
         return ResponseEntity.ok()
                 .contentType(tipo)

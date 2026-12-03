@@ -35,7 +35,7 @@ public class GlobalModel {
         this.actual = actual;
     }
 
-    // Agrega "yo" (usuario logueado) a todas las vistas: menu y permisos
+    // Agrega "yo" (usuario logueado) a todas las vistas: menu y permisos (RF-01)
     @ModelAttribute("yo")
     public Usuario yo() {
         return actual.get();

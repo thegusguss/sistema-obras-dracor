@@ -15,6 +15,7 @@ import pe.dracor.sgsao.repository.UsuarioRepository;
 /** RF-01 y RNF-05: bloqueo temporal tras 5 intentos fallidos. */
 class IntentosLoginServiceTest {
 
+    // RF-01: al 5.o intento fallido la cuenta se bloquea
     @Test
     void bloqueaLaCuentaAlQuintoIntentoFallido() {
         UsuarioRepository repo = mock(UsuarioRepository.class);
@@ -33,6 +34,7 @@ class IntentosLoginServiceTest {
         assertNull(u.getBloqueadoHasta());
     }
 
+    // RF-01: un usuario que no existe no rompe el login
     @Test
     void unUsuarioInexistenteNoProvocaErrores() {
         IntentosLoginService service = new IntentosLoginService(mock(UsuarioRepository.class), 5, 10);

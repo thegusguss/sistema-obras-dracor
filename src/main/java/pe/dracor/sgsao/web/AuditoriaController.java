@@ -20,7 +20,7 @@ public class AuditoriaController {
         this.service = service;
     }
 
-    // GET /auditoria?entidad=...: ultimos cambios, opcionalmente filtrados
+    // GET /auditoria?entidad=...: ultimos cambios, opcionalmente filtrados (RF-15)
     @GetMapping
     public String historial(@RequestParam(required = false) String entidad, Model model) {
         model.addAttribute("registros", service.ultimos(entidad));  // filas del historial

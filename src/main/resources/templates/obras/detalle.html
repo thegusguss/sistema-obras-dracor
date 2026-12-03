@@ -1,8 +1,10 @@
 <!DOCTYPE html>
+<!-- RF-09 a RF-17: detalle de la obra; cada pestana es un RF (ver comentarios abajo) | ObraController -->
 <html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{fragments/layout :: layout(~{::title}, 'obras', ~{::section})}">
 <head><title>Detalle de obra · DRACOR</title></head>
 <body>
 <section>
+    <!-- Cabecera: codigo, nombre y botones para cambiar el estado (RF-09) -->
     <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
         <div>
             <h1 class="page-title"><span th:text="${obra.codigo}">OB-001</span> · <span th:text="${obra.nombre}">Obra</span></h1>
@@ -20,6 +22,7 @@
         </div>
     </div>
 
+    <!-- Indicadores: estado, avance ponderado y vencidas (RF-12) -->
     <div class="row g-3 mb-3">
         <div class="col-md-3"><div class="card kpi"><div class="card-body"><div class="lbl">Estado</div><div class="mt-1"><span th:replace="~{fragments/ui :: estado(${r.estadoTexto}, ${r.badge})}"></span></div></div></div></div>
         <div class="col-md-3"><div class="card kpi ok"><div class="card-body"><div class="lbl">Avance ponderado</div><div class="num"><span th:text="${#numbers.formatDecimal(r.avance,1,1,'POINT')}">0</span>%</div></div></div></div>
@@ -28,6 +31,7 @@
     </div>
     <div class="mb-3"><div th:replace="~{fragments/ui :: barra(${r.avanceEntero}, ${r.retrasada} ? 'danger' : 'success')}"></div></div>
 
+    <!-- Pestanas de la obra: una por cada RF -->
     <ul class="nav nav-tabs mb-3" role="tablist">
         <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#t-act" type="button">Actividades</button></li>
         <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-inc" type="button">Incidencias <span class="badge text-bg-secondary" th:text="${#lists.size(incidencias)}">0</span></button></li>
@@ -38,7 +42,7 @@
     </ul>
 
     <div class="tab-content">
-    <!-- ACTIVIDADES -->
+    <!-- ACTIVIDADES (RF-10 actividades, RF-11 avance) -->
     <div class="tab-pane fade show active" id="t-act">
         <div class="d-flex justify-content-end mb-2" sec:authorize="hasAnyRole('ADMINISTRADOR','JEFE_PROYECTO')">
             <a class="btn btn-dracor btn-sm" th:if="${obra.estado.name() != 'CERRADA'}" th:href="@{/actividades/nueva(obraId=${obra.id})}"><i class="bi bi-plus-lg"></i> Nueva actividad</a>
@@ -72,7 +76,7 @@
             </tbody></table></div></div>
     </div>
 
-    <!-- INCIDENCIAS -->
+    <!-- INCIDENCIAS (RF-13) -->
     <div class="tab-pane fade" id="t-inc">
         <div class="card mb-3" th:if="${obra.estado.name() != 'CERRADA'}" sec:authorize="hasAnyRole('ADMINISTRADOR','JEFE_PROYECTO','SUPERVISOR')">
             <div class="card-header">Registrar incidencia</div>
@@ -115,7 +119,7 @@
             </tbody></table></div></div>
     </div>
 
-    <!-- EVIDENCIAS -->
+    <!-- EVIDENCIAS (RF-14) -->
     <div class="tab-pane fade" id="t-evi">
         <div class="card mb-3" th:if="${obra.estado.name() != 'CERRADA'}" sec:authorize="hasAnyRole('ADMINISTRADOR','JEFE_PROYECTO','SUPERVISOR','ADMINISTRATIVO')">
             <div class="card-header">Cargar evidencia (fotos, planos, actas)</div>
@@ -156,7 +160,7 @@
         </div>
     </div>
 
-    <!-- DOCUMENTOS -->
+    <!-- DOCUMENTOS DE LA OBRA (RF-07) -->
     <div class="tab-pane fade" id="t-doc">
         <div class="card mb-3" th:if="${obra.estado.name() != 'CERRADA'}" sec:authorize="hasAnyRole('ADMINISTRADOR','JEFE_PROYECTO','SUPERVISOR','ADMINISTRATIVO')">
             <div class="card-header">Cargar documento de la obra</div>
@@ -181,7 +185,7 @@
         </tbody></table></div>
     </div>
 
-    <!-- CIERRE -->
+    <!-- CIERRE Y CONFORMIDAD (RF-17) -->
     <div class="tab-pane fade" id="t-cie">
         <div class="card"><div class="card-body">
             <div th:if="${obra.estado.name() == 'CERRADA'}">
@@ -203,7 +207,7 @@
         </div></div>
     </div>
 
-    <!-- HISTORIAL -->
+    <!-- HISTORIAL DE LA OBRA (RF-15) -->
     <div class="tab-pane fade" id="t-his">
         <div class="card"><div class="table-responsive"><table class="table table-sm mb-0">
             <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Módulo</th><th>Acción</th><th>Detalle</th></tr></thead>

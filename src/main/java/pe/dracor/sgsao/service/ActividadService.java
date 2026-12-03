@@ -32,19 +32,19 @@ public class ActividadService {
         this.historial = historial;
     }
 
-    // Actividades de una obra en orden de cronograma
+    // Actividades de una obra en orden de cronograma (RF-10)
     @Transactional(readOnly = true)
     public List<Actividad> deObra(Long obraId) {
         return repo.findByObraIdOrderByFechaInicioAscIdAsc(obraId);
     }
 
-    // Busca una actividad por id o lanza error si no existe
+    // Busca una actividad por id o lanza error si no existe (RF-10)
     @Transactional(readOnly = true)
     public Actividad obtener(Long id) {
         return repo.findById(id).orElseThrow(() -> new ReglaNegocioException("La actividad no existe."));
     }
 
-    /** Crea o modifica una actividad validando fechas, peso y responsable. */
+    /** Crea o modifica una actividad validando fechas, peso y responsable. (RF-10) */
     @Transactional
     public Actividad guardar(Actividad form, Long obraId) {
         boolean nuevo = form.getId() == null;                          // sin id = nueva
@@ -110,7 +110,7 @@ public class ActividadService {
         return a;
     }
 
-    /** Cambia el responsable de una actividad sin tocar sus demas datos. */
+    /** Cambia el responsable de una actividad sin tocar sus demas datos. (RF-10) */
     @Transactional
     public void reasignar(Long actividadId, Long responsableId) {
         Actividad a = obtener(actividadId);
@@ -132,7 +132,7 @@ public class ActividadService {
                 "Se reasignó la actividad «" + a.getNombre() + "»: de " + antes + " a " + nuevo.getNombreCompleto() + ".");
     }
 
-    /** Permite cerrar una obra con una actividad que no se ejecutara (RN-16). */
+    /** Permite cerrar una obra con una actividad que no se ejecutara (RN-16). (RF-10) */
     @Transactional
     public void justificar(Long actividadId, String texto) {
         Actividad a = obtener(actividadId);

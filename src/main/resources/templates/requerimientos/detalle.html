@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- RF-04: detalle del requerimiento, sus propuestas (RF-05) y documentos (RF-07) -->
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, 'requerimientos', ~{::section})}">
 <head><title>Requerimiento · DRACOR</title></head>
 <body>
@@ -11,6 +12,7 @@
             <a class="btn btn-dracor" th:href="@{/propuestas/nueva(requerimientoId=${req.id})}"><i class="bi bi-file-earmark-plus"></i> Elaborar propuesta</a>
         </div>
     </div>
+    <!-- Datos del requerimiento y propuestas asociadas (RF-05) -->
     <div class="row g-3">
         <div class="col-lg-5"><div class="card h-100"><div class="card-header">Datos</div><div class="card-body">
             <dl class="row mb-0">
@@ -30,6 +32,7 @@
             <tr th:if="${#lists.isEmpty(propuestas)}"><td colspan="4" class="text-muted text-center py-3">Aún no hay propuestas para este requerimiento.</td></tr>
             </tbody></table></div></div>
     </div>
+    <!-- Documentos del requerimiento, p. ej. los TDR (RF-07) -->
     <div class="card mt-3">
         <div class="card-header">Documentos del requerimiento</div>
         <div class="card-body border-bottom">

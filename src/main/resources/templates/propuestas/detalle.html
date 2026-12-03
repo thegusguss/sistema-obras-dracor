@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- RF-05 y RF-06: estado de la propuesta, respuestas del cliente y documentos (RF-07) -->
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, 'propuestas', ~{::section})}">
 <head><title>Propuesta · DRACOR</title></head>
 <body>
@@ -16,6 +17,7 @@
         Cárguelos antes de enviar la propuesta.
     </div>
 
+    <!-- Datos y cambio de estado (RF-05) | respuestas del cliente (RF-06) -->
     <div class="row g-3">
         <div class="col-lg-5"><div class="card h-100"><div class="card-header">Datos y cambio de estado</div><div class="card-body">
             <dl class="row">
@@ -51,6 +53,7 @@
             </tbody></table></div></div>
     </div>
 
+    <!-- Documentos de la propuesta (RF-07); RN-08 exige los obligatorios -->
     <div class="card mt-3">
         <div class="card-header">Documentos de la propuesta</div>
         <div class="card-body border-bottom">

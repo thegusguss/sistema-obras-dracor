@@ -46,7 +46,7 @@ public class AlertaService {
         return diasPrevios;
     }
 
-    // RN-12: actividades cuya fecha fin ya paso sin llegar al 100 %
+    // RN-12: actividades cuya fecha fin ya paso sin llegar al 100 % (RF-16)
     @Transactional(readOnly = true)
     public List<AlertaActividad> vencidas() {
         LocalDate hoy = LocalDate.now();
@@ -58,7 +58,7 @@ public class AlertaService {
         return lista;
     }
 
-    // RN-13: actividades que vencen dentro de los proximos "diasPrevios" dias
+    // RN-13: actividades que vencen dentro de los proximos "diasPrevios" dias (RF-16)
     @Transactional(readOnly = true)
     public List<AlertaActividad> porVencer() {
         LocalDate hoy = LocalDate.now();

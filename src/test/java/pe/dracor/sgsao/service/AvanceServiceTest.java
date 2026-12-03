@@ -56,6 +56,7 @@ class AvanceServiceTest {
         return u;
     }
 
+    // RF-11: guarda el avance y actualiza el % de la actividad
     @Test
     void registraElAvanceYActualizaLaActividad() {
         AvanceActividad av = service.registrar(5L, 70, LocalDate.now(), "Avance de la semana", null);
@@ -63,6 +64,7 @@ class AvanceServiceTest {
         assertEquals(70, actividad.getAvance());
     }
 
+    // RN-10: el porcentaje va de 0 a 100
     @Test
     void elPorcentajeDebeEstarEntre0y100() {
         assertThrows(ReglaNegocioException.class, () -> service.registrar(5L, 101, null, "x", null));
@@ -70,6 +72,7 @@ class AvanceServiceTest {
         assertThrows(ReglaNegocioException.class, () -> service.registrar(5L, null, null, "x", null));
     }
 
+    // RN-10: si el avance baja, se exige el motivo
     @Test
     void unRetrocesoExigeElMotivo() {
         assertThrows(ReglaNegocioException.class, () -> service.registrar(5L, 30, null, null, null));
@@ -77,12 +80,14 @@ class AvanceServiceTest {
         assertEquals("Se rehizo el tramo observado", av.getMotivoRetroceso());
     }
 
+    // RN-09: el avance no puede tener fecha futura
     @Test
     void laFechaDelAvanceNoPuedeSerFutura() {
         assertThrows(ReglaNegocioException.class,
                 () -> service.registrar(5L, 50, LocalDate.now().plusDays(1), null, null));
     }
 
+    // RN-20: obra cerrada o paralizada no admite avances
     @Test
     void noSeRegistranAvancesEnUnaObraCerradaOParalizada() {
         actividad.getObra().setEstado(EstadoObra.CERRADA);
@@ -91,12 +96,14 @@ class AvanceServiceTest {
         assertThrows(ReglaNegocioException.class, () -> service.registrar(5L, 50, null, null, null));
     }
 
+    // RF-11: el supervisor solo registra sus actividades
     @Test
     void unSupervisorSoloRegistraAvancesDeSusActividades() {
         when(actual.get()).thenReturn(usuario(11L, Rol.SUPERVISOR));
         assertThrows(ReglaNegocioException.class, () -> service.registrar(5L, 50, null, null, null));
     }
 
+    // RF-11: el jefe de proyecto registra cualquier actividad
     @Test
     void elJefeDeProyectoRegistraAvancesDeCualquierActividad() {
         when(actual.get()).thenReturn(usuario(12L, Rol.JEFE_PROYECTO));

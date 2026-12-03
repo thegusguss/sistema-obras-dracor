@@ -23,7 +23,7 @@ public class IntentosLoginService {
         this.minutosBloqueo = minutosBloqueo;
     }
 
-    /** Devuelve true si, con este intento, el usuario queda bloqueado. */
+    /** Devuelve true si, con este intento, el usuario queda bloqueado. (RF-01) */
     @Transactional
     public boolean registrarFallo(String username) {
         if (username == null) {
@@ -43,7 +43,7 @@ public class IntentosLoginService {
         }).orElse(false);                                          // usuario inexistente
     }
 
-    // Login correcto: limpia el contador y quita cualquier bloqueo
+    // Login correcto: limpia el contador y quita cualquier bloqueo (RF-01)
     @Transactional
     public void registrarExito(String username) {
         usuarios.findByUsername(username).ifPresent(u -> {

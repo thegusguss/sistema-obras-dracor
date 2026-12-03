@@ -56,43 +56,43 @@ public class PropuestaService {
         this.actual = actual;
     }
 
-    // Lista todas las propuestas o solo las de un estado
+    // Lista todas las propuestas o solo las de un estado (RF-05)
     @Transactional(readOnly = true)
     public List<Propuesta> listar(EstadoPropuesta estado) {
         return estado == null ? repo.findAllByOrderByIdDesc() : repo.findByEstadoOrderByIdDesc(estado);
     }
 
-    // Propuestas de un requerimiento
+    // Propuestas de un requerimiento (RF-05)
     @Transactional(readOnly = true)
     public List<Propuesta> porRequerimiento(Long requerimientoId) {
         return repo.findByRequerimientoIdOrderByIdDesc(requerimientoId);
     }
 
-    // Propuestas aceptadas (pueden convertirse en obra)
+    // Propuestas aceptadas (pueden convertirse en obra) (RF-05, RF-09)
     @Transactional(readOnly = true)
     public List<Propuesta> aceptadas() {
         return repo.findByEstadoOrderByIdDesc(EstadoPropuesta.ACEPTADA);
     }
 
-    // Busca una propuesta por id o lanza error si no existe
+    // Busca una propuesta por id o lanza error si no existe (RF-05)
     @Transactional(readOnly = true)
     public Propuesta obtener(Long id) {
         return repo.findById(id).orElseThrow(() -> new ReglaNegocioException("La propuesta no existe."));
     }
 
-    // Respuestas y observaciones registradas para la propuesta
+    // Respuestas y observaciones registradas para la propuesta (RF-06)
     @Transactional(readOnly = true)
     public List<RespuestaPropuesta> respuestasDe(Long propuestaId) {
         return respuestas.findByPropuestaIdOrderByFechaDescIdDesc(propuestaId);
     }
 
-    // Estados a los que puede pasar (para mostrar los botones)
+    // Estados a los que puede pasar (para mostrar los botones) (RF-05)
     @Transactional(readOnly = true)
     public Set<EstadoPropuesta> siguientesEstados(Propuesta p) {
         return TRANSICIONES.get(p.getEstado());
     }
 
-    /** Crea o modifica una propuesta (solo editable en preparacion u observada). */
+    /** Crea o modifica una propuesta (solo editable en preparacion u observada). (RF-05) */
     @Transactional
     public Propuesta guardar(Propuesta form) {
         boolean nuevo = form.getId() == null;                          // sin id = nueva
@@ -124,7 +124,7 @@ public class PropuestaService {
         return p;
     }
 
-    /** Cambia el estado respetando la maquina de estados. */
+    /** Cambia el estado respetando la maquina de estados. (RF-05) */
     @Transactional
     public void cambiarEstado(Long id, EstadoPropuesta nuevo) {
         Propuesta p = obtener(id);

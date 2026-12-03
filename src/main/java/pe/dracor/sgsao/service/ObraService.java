@@ -62,19 +62,19 @@ public class ObraService {
 
     // ------------------------------------------------------------------ consultas
 
-    // Busca una obra por id o lanza error si no existe
+    // Busca una obra por id o lanza error si no existe (RF-09)
     @Transactional(readOnly = true)
     public Obra obtener(Long id) {
         return repo.findById(id).orElseThrow(() -> new ReglaNegocioException("La obra no existe."));
     }
 
-    // Todas las obras (sin indicadores)
+    // Todas las obras (sin indicadores) (RF-09)
     @Transactional(readOnly = true)
     public List<Obra> todas() {
         return repo.findAllByOrderByIdDesc();
     }
 
-    // Todas las obras con sus indicadores calculados
+    // Todas las obras con sus indicadores calculados (RF-12, RF-18)
     @Transactional(readOnly = true)
     public List<ObraResumen> resumenes() {
         List<ObraResumen> lista = new ArrayList<>();
@@ -85,13 +85,13 @@ public class ObraService {
         return lista;
     }
 
-    // Indicadores de una sola obra
+    // Indicadores de una sola obra (RF-12, RF-18)
     @Transactional(readOnly = true)
     public ObraResumen resumen(Long obraId) {
         return resumen(obtener(obraId), LocalDate.now());
     }
 
-    // Calcula avance, terminadas, vencidas e incidencias abiertas de una obra
+    // Calcula avance, terminadas, vencidas e incidencias abiertas de una obra (RF-12, RF-18)
     private ObraResumen resumen(Obra o, LocalDate hoy) {
         List<Actividad> acts = actividades.findByObraIdOrderByFechaInicioAscIdAsc(o.getId());
         int terminadas = 0;
@@ -124,13 +124,13 @@ public class ObraService {
         return Math.round(suma / pesos * 10.0) / 10.0;         // redondea a 1 decimal
     }
 
-    // Avance ponderado de una obra
+    // Avance ponderado de una obra (RF-12)
     @Transactional(readOnly = true)
     public double calcularAvance(Long obraId) {
         return promedio(actividades.findByObraIdOrderByFechaInicioAscIdAsc(obraId));
     }
 
-    // Propone el siguiente codigo libre con formato OB-AÑO-001
+    // Propone el siguiente codigo libre con formato OB-AÑO-001 (RF-09)
     @Transactional(readOnly = true)
     public String sugerirCodigo() {
         int anio = LocalDate.now().getYear();
@@ -143,7 +143,7 @@ public class ObraService {
         return codigo;
     }
 
-    // Estados a los que puede pasar manualmente (para los botones)
+    // Estados a los que puede pasar manualmente (para los botones) (RF-09)
     @Transactional(readOnly = true)
     public Set<EstadoObra> siguientesEstados(Obra o) {
         return TRANSICIONES.get(o.getEstado());
@@ -151,7 +151,7 @@ public class ObraService {
 
     // ------------------------------------------------------------------ RF-09
 
-    /** Crea o modifica una obra validando su origen (RN-07), fechas y codigo unico. */
+    /** Crea o modifica una obra validando su origen (RN-07), fechas y codigo unico. (RF-09) */
     @Transactional
     public Obra guardar(Obra form) {
         boolean nuevo = form.getId() == null;                          // sin id = nueva
@@ -241,7 +241,7 @@ public class ObraService {
         return o;
     }
 
-    /** Cambio manual de estado (paralizar, reanudar, finalizar). */
+    /** Cambio manual de estado (paralizar, reanudar, finalizar). (RF-09) */
     @Transactional
     public void cambiarEstado(Long id, EstadoObra nuevo) {
         Obra o = obtener(id);
@@ -266,7 +266,7 @@ public class ObraService {
 
     // ------------------------------------------------------------------ RF-17 / RN-16
 
-    // Lista lo que falta para poder cerrar la obra (vacia = se puede cerrar)
+    // Lista lo que falta para poder cerrar la obra (vacia = se puede cerrar) (RF-17)
     @Transactional(readOnly = true)
     public List<String> pendientesDeCierre(Long obraId) {
         Obra o = obtener(obraId);
@@ -277,7 +277,7 @@ public class ObraService {
         return pend;
     }
 
-    // Revisa que haya actividades y que todas esten terminadas o justificadas
+    // Revisa que haya actividades y que todas esten terminadas o justificadas (RF-17)
     private List<String> pendientesDeActividades(Obra o) {
         List<String> pend = new ArrayList<>();
         List<Actividad> acts = actividades.findByObraIdOrderByFechaInicioAscIdAsc(o.getId());
@@ -329,7 +329,7 @@ public class ObraService {
 
     // ------------------------------------------------------------------ estado automatico
 
-    /** Ajusta el estado de la obra segun el avance de sus actividades. */
+    /** Ajusta el estado de la obra segun el avance de sus actividades. (RF-12) */
     @Transactional
     public void recalcularEstado(Long obraId) {
         Obra o = obtener(obraId);

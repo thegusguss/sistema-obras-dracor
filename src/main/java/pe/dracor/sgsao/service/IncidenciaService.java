@@ -32,19 +32,19 @@ public class IncidenciaService {
         this.actual = actual;
     }
 
-    // Incidencias de una obra
+    // Incidencias de una obra (RF-13)
     @Transactional(readOnly = true)
     public List<Incidencia> deObra(Long obraId) {
         return repo.findByObraIdOrderByIdDesc(obraId);
     }
 
-    // Busca una incidencia por id o lanza error si no existe
+    // Busca una incidencia por id o lanza error si no existe (RF-13)
     @Transactional(readOnly = true)
     public Incidencia obtener(Long id) {
         return repo.findById(id).orElseThrow(() -> new ReglaNegocioException("La incidencia no existe."));
     }
 
-    /** Registra una nueva incidencia en estado ABIERTA. */
+    /** Registra una nueva incidencia en estado ABIERTA. (RF-13) */
     @Transactional
     public Incidencia registrar(Long obraId, Incidencia form) {
         Obra obra = obras.findById(obraId).orElseThrow(() -> new ReglaNegocioException("La obra no existe."));
@@ -80,7 +80,7 @@ public class IncidenciaService {
         return i;
     }
 
-    /** Marca la incidencia como RESUELTA con su solucion y fecha. */
+    /** Marca la incidencia como RESUELTA con su solucion y fecha. (RF-13) */
     @Transactional
     public void resolver(Long id, String solucion, LocalDate fecha) {
         Incidencia i = obtener(id);

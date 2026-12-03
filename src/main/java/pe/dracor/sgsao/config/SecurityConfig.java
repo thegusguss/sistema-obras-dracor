@@ -26,13 +26,13 @@ public class SecurityConfig {
     private static final String SUP = "SUPERVISOR";
     private static final String ADT = "ADMINISTRATIVO";
 
-    // Cifrado de contrasenas con BCrypt (nunca se guardan en texto plano)
+    // Cifrado de contrasenas con BCrypt (nunca se guardan en texto plano) (RF-01)
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    /** Reglas de acceso por URL, login, logout y pagina de acceso denegado. */
+    /** Reglas de acceso por URL, login, logout y pagina de acceso denegado. (RF-01) */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, IntentosLoginService intentos) throws Exception {
         http

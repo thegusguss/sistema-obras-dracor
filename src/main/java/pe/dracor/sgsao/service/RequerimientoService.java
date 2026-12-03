@@ -25,19 +25,19 @@ public class RequerimientoService {
         this.actual = actual;
     }
 
-    // Lista todos los requerimientos (los mas recientes primero)
+    // Lista todos los requerimientos (los mas recientes primero) (RF-04)
     @Transactional(readOnly = true)
     public List<Requerimiento> listar() {
         return repo.findAllByOrderByFechaRecepcionDescIdDesc();
     }
 
-    // Busca un requerimiento por id o lanza error si no existe
+    // Busca un requerimiento por id o lanza error si no existe (RF-04)
     @Transactional(readOnly = true)
     public Requerimiento obtener(Long id) {
         return repo.findById(id).orElseThrow(() -> new ReglaNegocioException("El requerimiento no existe."));
     }
 
-    /** Crea o modifica un requerimiento despues de validar sus datos. */
+    /** Crea o modifica un requerimiento despues de validar sus datos. (RF-04) */
     @Transactional
     public Requerimiento guardar(Requerimiento form) {
         boolean nuevo = form.getId() == null;          // sin id = registro nuevo

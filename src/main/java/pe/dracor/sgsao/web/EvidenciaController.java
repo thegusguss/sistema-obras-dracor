@@ -27,7 +27,7 @@ public class EvidenciaController {
         this.service = service;
     }
 
-    // POST /evidencias/subir: carga un archivo ligado a obra, actividad o incidencia
+    // POST /evidencias/subir: carga un archivo ligado a obra, actividad o incidencia (RF-14)
     @PostMapping("/subir")
     public String subir(@RequestParam Long obraId, @RequestParam(required = false) Long actividadId,
                         @RequestParam(required = false) Long incidenciaId,
@@ -42,7 +42,7 @@ public class EvidenciaController {
         return "redirect:/obras/" + obraId;
     }
 
-    // POST /evidencias/{id}/anular: las evidencias no se borran, se anulan con motivo
+    // POST /evidencias/{id}/anular: las evidencias no se borran, se anulan con motivo (RF-14)
     @PostMapping("/{id}/anular")
     public String anular(@PathVariable Long id, @RequestParam Long obraId, @RequestParam String motivo,
                          RedirectAttributes ra) {
@@ -55,7 +55,7 @@ public class EvidenciaController {
         return "redirect:/obras/" + obraId;
     }
 
-    // GET /evidencias/{id}/ver: muestra o descarga el archivo de forma segura
+    // GET /evidencias/{id}/ver: muestra o descarga el archivo de forma segura (RF-14)
     @GetMapping("/{id}/ver")
     public ResponseEntity<Resource> ver(@PathVariable Long id) {
         Evidencia e = service.obtener(id);

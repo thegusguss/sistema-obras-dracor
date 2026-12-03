@@ -26,7 +26,7 @@ public class IncidenciaController {
         this.service = service;
     }
 
-    // POST /incidencias/registrar: guarda una nueva incidencia de la obra
+    // POST /incidencias/registrar: guarda una nueva incidencia de la obra (RF-13)
     @PostMapping("/registrar")
     public String registrar(@RequestParam Long obraId, @ModelAttribute Incidencia form, RedirectAttributes ra) {
         try {
@@ -38,7 +38,7 @@ public class IncidenciaController {
         return "redirect:/obras/" + obraId;                        // vuelve al detalle de obra
     }
 
-    // POST /incidencias/{id}/resolver: registra la solucion de una incidencia abierta
+    // POST /incidencias/{id}/resolver: registra la solucion de una incidencia abierta (RF-13)
     @PostMapping("/{id}/resolver")
     public String resolver(@PathVariable Long id, @RequestParam Long obraId, @RequestParam String solucion,
                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,

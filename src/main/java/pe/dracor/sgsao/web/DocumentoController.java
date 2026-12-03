@@ -36,14 +36,14 @@ public class DocumentoController {
 
     // ---------- Documentos (RF-07) ----------
 
-    // GET /documentos: todos los documentos cargados
+    // GET /documentos: todos los documentos cargados (RF-07)
     @GetMapping("/documentos")
     public String lista(Model model) {
         model.addAttribute("documentos", service.todos());
         return "documentos/lista";
     }
 
-    // POST /documentos/subir: carga un documento ligado a requerimiento, propuesta u obra
+    // POST /documentos/subir: carga un documento ligado a requerimiento, propuesta u obra (RF-07)
     @PostMapping("/documentos/subir")
     public String subir(@RequestParam("archivo") MultipartFile archivo, @RequestParam Long tipoId,
                         @RequestParam(required = false) String nombre,
@@ -60,7 +60,7 @@ public class DocumentoController {
         return Redireccion.seguro(volver, "/documentos");      // vuelve a la pagina de origen
     }
 
-    // POST /documentos/{id}/anular: los documentos no se borran, se anulan con motivo
+    // POST /documentos/{id}/anular: los documentos no se borran, se anulan con motivo (RF-07)
     @PostMapping("/documentos/{id}/anular")
     public String anular(@PathVariable Long id, @RequestParam String motivo,
                          @RequestParam(required = false) String volver, RedirectAttributes ra) {
@@ -73,7 +73,7 @@ public class DocumentoController {
         return Redireccion.seguro(volver, "/documentos");
     }
 
-    // GET /documentos/{id}/descargar: entrega el archivo de forma segura
+    // GET /documentos/{id}/descargar: entrega el archivo de forma segura (RF-07)
     @GetMapping("/documentos/{id}/descargar")
     public ResponseEntity<Resource> descargar(@PathVariable Long id) {
         Documento d = service.obtener(id);
@@ -83,28 +83,28 @@ public class DocumentoController {
 
     // ---------- Tipos documentales (RF-08) ----------
 
-    // GET /tipos-documento: lista de tipos
+    // GET /tipos-documento: lista de tipos (RF-08)
     @GetMapping("/tipos-documento")
     public String tipos(Model model) {
         model.addAttribute("tipos", service.todosLosTipos());
         return "documentos/tipos";
     }
 
-    // GET /tipos-documento/nuevo: formulario vacio
+    // GET /tipos-documento/nuevo: formulario vacio (RF-08)
     @GetMapping("/tipos-documento/nuevo")
     public String nuevoTipo(Model model) {
         model.addAttribute("tipo", new TipoDocumento());
         return "documentos/tipo-form";
     }
 
-    // GET /tipos-documento/{id}/editar: formulario con los datos actuales
+    // GET /tipos-documento/{id}/editar: formulario con los datos actuales (RF-08)
     @GetMapping("/tipos-documento/{id}/editar")
     public String editarTipo(@PathVariable Long id, Model model) {
         model.addAttribute("tipo", service.obtenerTipo(id));
         return "documentos/tipo-form";
     }
 
-    // POST /tipos-documento/guardar: crea o modifica el tipo
+    // POST /tipos-documento/guardar: crea o modifica el tipo (RF-08)
     @PostMapping("/tipos-documento/guardar")
     public String guardarTipo(@ModelAttribute("tipo") TipoDocumento form, Model model, RedirectAttributes ra) {
         try {
@@ -117,7 +117,7 @@ public class DocumentoController {
         }
     }
 
-    // POST /tipos-documento/{id}/estado: activa o desactiva el tipo
+    // POST /tipos-documento/{id}/estado: activa o desactiva el tipo (RF-08)
     @PostMapping("/tipos-documento/{id}/estado")
     public String estadoTipo(@PathVariable Long id, RedirectAttributes ra) {
         service.cambiarEstadoTipo(id);
@@ -125,6 +125,7 @@ public class DocumentoController {
         return "redirect:/tipos-documento";
     }
 
+    // RF-07: tipo de archivo seguro al descargar
     /**
      * El tipo de contenido se deduce de la extension (ya validada al subir) y no del que envio el navegador,
      * para que un archivo no pueda servirse como HTML o script. Solo PDF e imagenes se muestran en linea.
@@ -142,7 +143,7 @@ public class DocumentoController {
                 .body(r);
     }
 
-    // Tipo MIME segun la extension del archivo
+    // Tipo MIME segun la extension del archivo (RF-07)
     static MediaType tipoPorExtension(String nombre) {
         String n = nombre == null ? "" : nombre.toLowerCase(java.util.Locale.ROOT);
         String ext = n.contains(".") ? n.substring(n.lastIndexOf('.') + 1) : "";

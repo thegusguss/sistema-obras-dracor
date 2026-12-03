@@ -56,14 +56,14 @@ public class ObraController {
         this.historial = historial;
     }
 
-    // GET /obras: lista de obras con su avance
+    // GET /obras: lista de obras con su avance (RF-09)
     @GetMapping
     public String lista(Model model) {
         model.addAttribute("obras", service.resumenes());
         return "obras/lista";
     }
 
-    // GET /obras/nueva: formulario con codigo sugerido
+    // GET /obras/nueva: formulario con codigo sugerido (RF-09)
     @GetMapping("/nueva")
     public String nueva(Model model) {
         Obra o = new Obra();
@@ -72,13 +72,13 @@ public class ObraController {
         return formulario(model, o);
     }
 
-    // GET /obras/{id}/editar: formulario con los datos actuales
+    // GET /obras/{id}/editar: formulario con los datos actuales (RF-09)
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable Long id, Model model) {
         return formulario(model, service.obtener(id));
     }
 
-    // POST /obras/guardar: crea o modifica y abre el detalle
+    // POST /obras/guardar: crea o modifica y abre el detalle (RF-09)
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute("obra") Obra form, Model model, RedirectAttributes ra) {
         try {
@@ -91,7 +91,7 @@ public class ObraController {
         }
     }
 
-    // GET /obras/{id}: detalle completo con todas las pestanas
+    // GET /obras/{id}: detalle completo con todas las pestanas (RF-09, RF-12)
     @GetMapping("/{id}")
     public String detalle(@PathVariable Long id, Model model) {
         var resumen = service.resumen(id);                             // obra + indicadores
@@ -111,7 +111,7 @@ public class ObraController {
         return "obras/detalle";
     }
 
-    // POST /obras/{id}/estado: paraliza, reanuda o finaliza la obra
+    // POST /obras/{id}/estado: paraliza, reanuda o finaliza la obra (RF-09)
     @PostMapping("/{id}/estado")
     public String estado(@PathVariable Long id, @RequestParam EstadoObra nuevo, RedirectAttributes ra) {
         try {
@@ -137,7 +137,7 @@ public class ObraController {
         return "redirect:/obras/" + id;
     }
 
-    // Prepara los datos comunes del formulario de obra
+    // Prepara los datos comunes del formulario de obra (RF-09)
     private String formulario(Model model, Obra o) {
         model.addAttribute("obra", o);
         model.addAttribute("clientes", clientes.activos());

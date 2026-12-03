@@ -59,29 +59,34 @@ class ObraServiceTest {
         return o;
     }
 
+    // RF-12 / RN-11: promedio ponderado por el peso
     @Test
     void elAvanceEsElPromedioPonderadoPorElPeso() {
         // (1*100 + 3*50 + 1*0) / 5 = 50
         assertEquals(50.0, service.promedio(List.of(actividad(1, 100), actividad(3, 50), actividad(1, 0))));
     }
 
+    // RF-12: sin actividades el avance es 0 %
     @Test
     void unaObraSinActividadesTieneAvanceCero() {
         assertEquals(0.0, service.promedio(List.of()));
     }
 
+    // RN-11: el avance se redondea a un decimal
     @Test
     void elAvanceSeRedondeaAUnDecimal() {
         // (33 + 34 + 34) / 3 = 33.666...
         assertEquals(33.7, service.promedio(List.of(actividad(1, 33), actividad(1, 34), actividad(1, 34))));
     }
 
+    // RN-15: no se permite un cambio de estado invalido
     @Test
     void noSePermiteUnaTransicionDeEstadoInvalida() {
         obra(EstadoObra.PLANIFICADA, false);
         assertThrows(ReglaNegocioException.class, () -> service.cambiarEstado(1L, EstadoObra.FINALIZADA));
     }
 
+    // RF-17 / RN-16: no cierra con actividades pendientes
     @Test
     void noSeCierraUnaObraConActividadesPendientes() {
         obra(EstadoObra.EN_EJECUCION, false);
@@ -91,6 +96,7 @@ class ObraServiceTest {
         assertTrue(e.getMessage().contains("sin terminar"));
     }
 
+    // RF-17 / RN-16: no cierra sin acta de conformidad
     @Test
     void noSeCierraSinElDocumentoDeConformidadExigido() {
         obra(EstadoObra.FINALIZADA, true);
@@ -101,6 +107,7 @@ class ObraServiceTest {
         assertTrue(e.getMessage().contains("conformidad"));
     }
 
+    // RF-17: cierra cuando cumple todos los requisitos
     @Test
     void seCierraLaObraCuandoCumpleLosRequisitos() {
         Obra o = obra(EstadoObra.FINALIZADA, true);
@@ -110,6 +117,7 @@ class ObraServiceTest {
         assertEquals(EstadoObra.CERRADA, o.getEstado());
     }
 
+    // RN-09: la fecha de termino no puede ser futura
     @Test
     void laFechaDeTerminoNoPuedeSerFutura() {
         obra(EstadoObra.FINALIZADA, false);

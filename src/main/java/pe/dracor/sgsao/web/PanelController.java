@@ -17,7 +17,7 @@ public class PanelController {
         this.dashboard = dashboard;
     }
 
-    // GET / o /panel: muestra el resumen de obras, alertas e incidencias
+    // GET / o /panel: muestra el resumen de obras, alertas e incidencias (RF-18)
     @GetMapping({"/", "/panel"})
     public String panel(Model model) {
         model.addAttribute("panel", dashboard.resumen());  // datos para la vista

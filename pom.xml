@@ -26,14 +26,17 @@
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
+            <!-- Servidor web y controladores (todas las pantallas) -->
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
+            <!-- Vistas HTML (templates) -->
             <artifactId>spring-boot-starter-thymeleaf</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
+            <!-- Login, BCrypt y permisos por perfil (RF-01, RF-02) -->
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
         <dependency>
@@ -42,6 +45,7 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
+            <!-- Entidades y repositorios: guardar en la base de datos -->
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
         <dependency>
@@ -50,11 +54,12 @@
         </dependency>
         <dependency>
             <groupId>com.mysql</groupId>
+            <!-- Conexion con MySQL / MariaDB de XAMPP -->
             <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Reportes: PDF y Excel -->
+        <!-- Reportes: PDF y Excel (RF-19, RF-20) -->
         <dependency>
             <groupId>com.github.librepdf</groupId>
             <artifactId>openpdf</artifactId>

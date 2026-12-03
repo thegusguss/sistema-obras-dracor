@@ -27,7 +27,7 @@ public class ClienteController {
         this.service = service;
     }
 
-    // GET /clientes?q=...: lista con buscador por razon social o RUC
+    // GET /clientes?q=...: lista con buscador por razon social o RUC (RF-03)
     @GetMapping
     public String lista(@RequestParam(required = false) String q, Model model) {
         model.addAttribute("clientes", service.listar(q));
@@ -35,7 +35,7 @@ public class ClienteController {
         return "clientes/lista";
     }
 
-    // GET /clientes/nuevo: formulario vacio (por defecto entidad publica)
+    // GET /clientes/nuevo: formulario vacio (por defecto entidad publica) (RF-03)
     @GetMapping("/nuevo")
     public String nuevo(Model model) {
         Cliente c = new Cliente();
@@ -43,13 +43,13 @@ public class ClienteController {
         return formulario(model, c);
     }
 
-    // GET /clientes/{id}/editar: formulario con los datos del cliente
+    // GET /clientes/{id}/editar: formulario con los datos del cliente (RF-03)
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable Long id, Model model) {
         return formulario(model, service.obtener(id));
     }
 
-    // POST /clientes/guardar: crea o actualiza el cliente
+    // POST /clientes/guardar: crea o actualiza el cliente (RF-03)
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute("cliente") Cliente form, Model model, RedirectAttributes ra) {
         try {
@@ -62,7 +62,7 @@ public class ClienteController {
         }
     }
 
-    // POST /clientes/{id}/estado: activa o desactiva el cliente
+    // POST /clientes/{id}/estado: activa o desactiva el cliente (RF-03)
     @PostMapping("/{id}/estado")
     public String estado(@PathVariable Long id, RedirectAttributes ra) {
         service.cambiarEstado(id);
@@ -70,7 +70,7 @@ public class ClienteController {
         return "redirect:/clientes";
     }
 
-    // Prepara los datos comunes del formulario de cliente
+    // Prepara los datos comunes del formulario de cliente (RF-03)
     private String formulario(Model model, Cliente c) {
         model.addAttribute("cliente", c);
         model.addAttribute("tipos", TipoCliente.values());     // opciones del combo

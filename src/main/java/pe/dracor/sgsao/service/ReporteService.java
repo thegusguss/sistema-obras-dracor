@@ -137,7 +137,7 @@ public class ReporteService {
         return t;
     }
 
-    // Recorta textos largos a 90 caracteres para que la tabla no se deforme
+    // Recorta textos largos a 90 caracteres para que la tabla no se deforme (RF-19, RF-20)
     private String resumirTexto(String s) {
         if (s == null) {
             return "";

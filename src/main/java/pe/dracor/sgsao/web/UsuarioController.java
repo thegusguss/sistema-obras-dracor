@@ -28,14 +28,14 @@ public class UsuarioController {
         this.service = service;
     }
 
-    // GET /usuarios: lista de usuarios
+    // GET /usuarios: lista de usuarios (RF-02)
     @GetMapping
     public String lista(Model model) {
         model.addAttribute("usuarios", service.listar());
         return "usuarios/lista";
     }
 
-    // GET /usuarios/nuevo: formulario vacio sin perfiles marcados
+    // GET /usuarios/nuevo: formulario vacio sin perfiles marcados (RF-02)
     @GetMapping("/nuevo")
     public String nuevo(Model model) {
         Usuario u = new Usuario();
@@ -43,13 +43,13 @@ public class UsuarioController {
         return formulario(model, u);
     }
 
-    // GET /usuarios/{id}/editar: formulario con los datos del usuario
+    // GET /usuarios/{id}/editar: formulario con los datos del usuario (RF-02)
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable Long id, Model model) {
         return formulario(model, service.obtener(id));
     }
 
-    // POST /usuarios/guardar: crea o actualiza; "clave" solo si se cambia
+    // POST /usuarios/guardar: crea o actualiza; "clave" solo si se cambia (RF-02)
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute("usuario") Usuario form, @RequestParam(required = false) String clave,
                           Model model, RedirectAttributes ra) {
@@ -63,7 +63,7 @@ public class UsuarioController {
         }
     }
 
-    // POST /usuarios/{id}/estado: activa o desactiva el usuario
+    // POST /usuarios/{id}/estado: activa o desactiva el usuario (RF-02)
     @PostMapping("/{id}/estado")
     public String estado(@PathVariable Long id, RedirectAttributes ra) {
         try {
@@ -75,7 +75,7 @@ public class UsuarioController {
         return "redirect:/usuarios";
     }
 
-    // Prepara los datos comunes del formulario de usuario
+    // Prepara los datos comunes del formulario de usuario (RF-02)
     private String formulario(Model model, Usuario u) {
         model.addAttribute("usuario", u);
         model.addAttribute("todosRoles", Rol.values());        // casillas de perfiles

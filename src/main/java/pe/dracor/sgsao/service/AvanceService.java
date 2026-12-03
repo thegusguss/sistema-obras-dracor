@@ -33,13 +33,13 @@ public class AvanceService {
         this.actual = actual;
     }
 
-    // Avances anteriores de una actividad
+    // Avances anteriores de una actividad (RF-11)
     @Transactional(readOnly = true)
     public List<AvanceActividad> deActividad(Long actividadId) {
         return repo.findByActividadIdOrderByFechaRegistroDescIdDesc(actividadId);
     }
 
-    /** Valida y guarda un nuevo avance; luego actualiza la actividad y la obra. */
+    /** Valida y guarda un nuevo avance; luego actualiza la actividad y la obra. (RF-11) */
     @Transactional
     public AvanceActividad registrar(Long actividadId, Integer porcentaje, LocalDate fecha,
                                      String observacion, String motivoRetroceso) {

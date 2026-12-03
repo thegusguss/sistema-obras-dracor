@@ -60,7 +60,7 @@ public class RespaldoService {
         this.claveBd = claveBd;
     }
 
-    /** Se ejecuta todos los días a la hora configurada (por defecto, 23:00). */
+    /** Se ejecuta todos los días a la hora configurada (por defecto, 23:00). (RNF-08) */
     @Scheduled(cron = "${dracor.respaldo.cron:0 0 23 * * *}")
     public void respaldoProgramado() {
         if (!activo) {
@@ -74,7 +74,7 @@ public class RespaldoService {
         }
     }
 
-    /** Genera el respaldo y devuelve la ruta del ZIP creado. */
+    /** Genera el respaldo y devuelve la ruta del ZIP creado. (RNF-08) */
     public synchronized Path generarRespaldo() throws IOException, InterruptedException {
         Files.createDirectories(carpetaRespaldos);         // crea la carpeta si no existe
         Path zip = carpetaRespaldos.resolve("respaldo_dracor_" + LocalDateTime.now().format(SELLO) + ".zip");
@@ -102,7 +102,7 @@ public class RespaldoService {
         return zip;
     }
 
-    // Ejecuta mysqldump y escribe el SQL en "destino"; devuelve false si no se pudo
+    // Ejecuta mysqldump y escribe el SQL en "destino"; devuelve false si no se pudo (RNF-08)
     private boolean volcarBaseDeDatos(Path destino) throws IOException, InterruptedException {
         // Se usa la ruta configurada; para buscarlo en el PATH, configure solo "mysqldump"
         String ejecutable = mysqldump;
@@ -134,14 +134,14 @@ public class RespaldoService {
         return true;
     }
 
-    // Copia un archivo dentro del ZIP con el nombre indicado
+    // Copia un archivo dentro del ZIP con el nombre indicado (RNF-08)
     private void agregar(ZipOutputStream out, Path archivo, String nombre) throws IOException {
         out.putNextEntry(new ZipEntry(nombre));
         Files.copy(archivo, (OutputStream) out);
         out.closeEntry();
     }
 
-    // Conserva los N respaldos mas recientes y borra el resto
+    // Conserva los N respaldos mas recientes y borra el resto (RNF-08)
     private void depurarAntiguos() throws IOException {
         try (Stream<Path> zips = Files.list(carpetaRespaldos)) {
             // El sello de fecha en el nombre permite ordenar del mas nuevo al mas viejo
@@ -157,26 +157,26 @@ public class RespaldoService {
 
     // ----- Lectura de la URL JDBC: jdbc:mysql://host:puerto/base?parametros -----
 
-    // Quita "jdbc:mysql://" y los parametros: queda "host:puerto/base"
+    // Quita "jdbc:mysql://" y los parametros: queda "host:puerto/base" (RNF-08)
     private String sinPrefijo() {
         String s = urlBd.substring(urlBd.indexOf("//") + 2);
         int q = s.indexOf('?');
         return q >= 0 ? s.substring(0, q) : s;
     }
 
-    // Nombre de la base de datos (lo que va despues de la barra)
+    // Nombre de la base de datos (lo que va despues de la barra) (RNF-08)
     String nombreBaseDeDatos() {
         String s = sinPrefijo();
         return s.substring(s.indexOf('/') + 1);
     }
 
-    // Servidor (antes de los dos puntos)
+    // Servidor (antes de los dos puntos) (RNF-08)
     String host() {
         String hp = sinPrefijo().split("/")[0];
         return hp.contains(":") ? hp.substring(0, hp.indexOf(':')) : hp;
     }
 
-    // Puerto (despues de los dos puntos); 3306 si no se indica
+    // Puerto (despues de los dos puntos); 3306 si no se indica (RNF-08)
     String puerto() {
         String hp = sinPrefijo().split("/")[0];
         return hp.contains(":") ? hp.substring(hp.indexOf(':') + 1) : "3306";

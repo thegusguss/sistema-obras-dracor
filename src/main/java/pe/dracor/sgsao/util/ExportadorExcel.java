@@ -21,7 +21,7 @@ public final class ExportadorExcel {
     private ExportadorExcel() {
     }
 
-    /** Convierte la tabla del reporte en los bytes de un archivo .xlsx. */
+    /** Convierte la tabla del reporte en los bytes de un archivo .xlsx. (RF-19, RF-20) */
     public static byte[] generar(ReporteTabla tabla) {
         // try-with-resources: cierra el libro y el flujo automaticamente
         try (XSSFWorkbook libro = new XSSFWorkbook(); ByteArrayOutputStream salida = new ByteArrayOutputStream()) {

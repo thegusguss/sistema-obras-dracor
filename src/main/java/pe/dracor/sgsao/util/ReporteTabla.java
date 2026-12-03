@@ -18,7 +18,7 @@ public class ReporteTabla {
         this.cabeceras = cabeceras;
     }
 
-    // Agrega una fila de datos (mismo orden que las cabeceras)
+    // Agrega una fila de datos (mismo orden que las cabeceras) (RF-19, RF-20)
     public void agregar(List<String> fila) {
         filas.add(fila);
     }

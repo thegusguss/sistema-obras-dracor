@@ -27,7 +27,7 @@ public class DracorUserDetailsService implements UserDetailsService {
     }
 
     /**
-     * Spring Security llama a este metodo al iniciar sesion.
+     * Spring Security llama a este metodo al iniciar sesion. (RF-01)
      * Devuelve los datos del usuario: clave cifrada, estado y perfiles.
      */
     @Override

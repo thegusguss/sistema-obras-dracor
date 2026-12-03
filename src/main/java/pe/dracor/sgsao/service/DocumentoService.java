@@ -46,25 +46,25 @@ public class DocumentoService {
 
     // ---------------------------------------------------------------- tipos documentales (RF-08)
 
-    // Todos los tipos (pantalla de administracion)
+    // Todos los tipos (pantalla de administracion) (RF-08)
     @Transactional(readOnly = true)
     public List<TipoDocumento> todosLosTipos() {
         return tipos.findAllByOrderByNombreAsc();
     }
 
-    // Tipos activos (combo al subir documentos)
+    // Tipos activos (combo al subir documentos) (RF-08)
     @Transactional(readOnly = true)
     public List<TipoDocumento> tiposActivos() {
         return tipos.findByActivoTrueOrderByNombreAsc();
     }
 
-    // Busca un tipo por id o lanza error si no existe
+    // Busca un tipo por id o lanza error si no existe (RF-08)
     @Transactional(readOnly = true)
     public TipoDocumento obtenerTipo(Long id) {
         return tipos.findById(id).orElseThrow(() -> new ReglaNegocioException("El tipo documental no existe."));
     }
 
-    /** Crea o modifica un tipo documental con nombre unico. */
+    /** Crea o modifica un tipo documental con nombre unico. (RF-08) */
     @Transactional
     public TipoDocumento guardarTipo(TipoDocumento form) {
         boolean nuevo = form.getId() == null;
@@ -91,7 +91,7 @@ public class DocumentoService {
         return t;
     }
 
-    // Activa o desactiva un tipo (no se elimina)
+    // Activa o desactiva un tipo (no se elimina) (RF-08)
     @Transactional
     public void cambiarEstadoTipo(Long id) {
         TipoDocumento t = obtenerTipo(id);
@@ -103,37 +103,37 @@ public class DocumentoService {
 
     // ---------------------------------------------------------------- documentos (RF-07)
 
-    // Todos los documentos
+    // Todos los documentos (RF-07)
     @Transactional(readOnly = true)
     public List<Documento> todos() {
         return repo.findAllByOrderByFechaSubidaDesc();
     }
 
-    // Documentos de un requerimiento
+    // Documentos de un requerimiento (RF-07)
     @Transactional(readOnly = true)
     public List<Documento> deRequerimiento(Long id) {
         return repo.findByRequerimientoIdOrderByFechaSubidaDesc(id);
     }
 
-    // Documentos de una propuesta
+    // Documentos de una propuesta (RF-07)
     @Transactional(readOnly = true)
     public List<Documento> dePropuesta(Long id) {
         return repo.findByPropuestaIdOrderByFechaSubidaDesc(id);
     }
 
-    // Documentos de una obra
+    // Documentos de una obra (RF-07)
     @Transactional(readOnly = true)
     public List<Documento> deObra(Long id) {
         return repo.findByObraIdOrderByFechaSubidaDesc(id);
     }
 
-    // Busca un documento por id o lanza error si no existe
+    // Busca un documento por id o lanza error si no existe (RF-07)
     @Transactional(readOnly = true)
     public Documento obtener(Long id) {
         return repo.findById(id).orElseThrow(() -> new ReglaNegocioException("El documento no existe."));
     }
 
-    /** Guarda el archivo y registra el documento asociado. */
+    /** Guarda el archivo y registra el documento asociado. (RF-07) */
     @Transactional
     public Documento subir(MultipartFile archivo, Long tipoId, String nombre,
                            Long requerimientoId, Long propuestaId, Long obraId) {
@@ -185,7 +185,7 @@ public class DocumentoService {
         return d;
     }
 
-    /** Los documentos no se eliminan: se anulan con motivo. */
+    /** Los documentos no se eliminan: se anulan con motivo. (RF-07) */
     @Transactional
     public void anular(Long id, String motivo) {
         if (motivo == null || motivo.isBlank()) {                      // motivo obligatorio
@@ -205,12 +205,12 @@ public class DocumentoService {
                 "Se anuló el documento «" + d.getNombre() + "». Motivo: " + d.getMotivoAnulacion());
     }
 
-    // Archivo fisico del documento (para descargarlo)
+    // Archivo fisico del documento (para descargarlo) (RF-07)
     public Resource recurso(Documento d) {
         return almacen.cargar(d.getArchivoGuardado());
     }
 
-    /** RN-08: nombres de los documentos obligatorios que aun no tiene la propuesta. */
+    /** RN-08: nombres de los documentos obligatorios que aun no tiene la propuesta. (RF-05, RF-08) */
     @Transactional(readOnly = true)
     public List<String> obligatoriosFaltantes(Long propuestaId) {
         List<String> faltan = new ArrayList<>();

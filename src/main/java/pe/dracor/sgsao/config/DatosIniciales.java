@@ -78,7 +78,7 @@ public class DatosIniciales implements CommandLineRunner {    // se ejecuta al a
 
     // ------------------------------------------------------------------ usuarios
 
-    // Crea y guarda un usuario con su clave cifrada
+    // Crea y guarda un usuario con su clave cifrada (RF-02)
     private Usuario usuario(String nombres, String apellidos, String dni, String username, String clave, Set<Rol> roles) {
         Usuario u = new Usuario();
         u.setNombres(nombres);
@@ -91,7 +91,7 @@ public class DatosIniciales implements CommandLineRunner {    // se ejecuta al a
         return usuarios.save(u);
     }
 
-    // Un usuario de prueba por cada perfil
+    // Un usuario de prueba por cada perfil (RF-02)
     private void crearUsuarios() {
         usuario("Administrador", "del Sistema", "00000001", "admin", "Admin2026", EnumSet.of(Rol.ADMINISTRADOR));
         usuario("Carlos", "Mamani Quispe", "42851963", "jefe", "Jefe2026", EnumSet.of(Rol.JEFE_PROYECTO));
@@ -101,7 +101,7 @@ public class DatosIniciales implements CommandLineRunner {    // se ejecuta al a
 
     // ------------------------------------------------------------------ catalogo documental (RF-08)
 
-    // Crea un tipo documental (obligatorio = exigido en propuestas; conformidad = acta de cierre)
+    // Crea un tipo documental (obligatorio = exigido en propuestas; conformidad = acta de cierre) (RF-08)
     private void tipo(String nombre, boolean obligatorio, boolean conformidad) {
         TipoDocumento t = new TipoDocumento();
         t.setNombre(nombre);
@@ -111,7 +111,7 @@ public class DatosIniciales implements CommandLineRunner {    // se ejecuta al a
         tipos.save(t);
     }
 
-    // Catalogo inicial de tipos documentales usados por DRACOR
+    // Catalogo inicial de tipos documentales usados por DRACOR (RF-08)
     private void crearTiposDocumentales() {
         tipo("Términos de Referencia (TDR)", false, false);
         tipo("Solicitud de cotización", false, false);
@@ -131,7 +131,7 @@ public class DatosIniciales implements CommandLineRunner {    // se ejecuta al a
 
     // ------------------------------------------------------------------ datos de ejemplo
 
-    // Ayudante: crea y guarda un cliente
+    // Ayudante: crea y guarda un cliente (RF-03)
     private Cliente cliente(TipoCliente tipo, String razon, String ruc, String dir, String contacto, String tel, String correo) {
         Cliente c = new Cliente();
         c.setTipo(tipo);
@@ -145,7 +145,7 @@ public class DatosIniciales implements CommandLineRunner {    // se ejecuta al a
         return clientes.save(c);
     }
 
-    // Ayudante: crea y guarda un requerimiento
+    // Ayudante: crea y guarda un requerimiento (RF-04)
     private Requerimiento req(Cliente c, String desc, OrigenRequerimiento o, LocalDate recep, LocalDate limite, Usuario por) {
         Requerimiento r = new Requerimiento();
         r.setCliente(c);
@@ -157,7 +157,7 @@ public class DatosIniciales implements CommandLineRunner {    // se ejecuta al a
         return requerimientos.save(r);
     }
 
-    // Ayudante: crea y guarda una propuesta
+    // Ayudante: crea y guarda una propuesta (RF-05)
     private Propuesta propuesta(Requerimiento r, String monto, LocalDate envio, EstadoPropuesta e, Usuario por) {
         Propuesta p = new Propuesta();
         p.setRequerimiento(r);
@@ -168,7 +168,7 @@ public class DatosIniciales implements CommandLineRunner {    // se ejecuta al a
         return propuestas.save(p);
     }
 
-    // Ayudante: crea una actividad y, si tiene avance, su registro de avance
+    // Ayudante: crea una actividad y, si tiene avance, su registro de avance (RF-10)
     private Actividad actividad(Obra o, String nombre, Usuario resp, LocalDate ini, LocalDate fin, int peso, int avance) {
         Actividad a = new Actividad();
         a.setObra(o);
@@ -194,7 +194,7 @@ public class DatosIniciales implements CommandLineRunner {    // se ejecuta al a
         return a;
     }
 
-    // Ayudante: agrega una fila al historial como usuario "sistema"
+    // Ayudante: agrega una fila al historial como usuario "sistema" (RF-15)
     private void historia(String entidad, Long id, Long obraId, String accion, String detalle) {
         HistorialActualizacion h = new HistorialActualizacion();
         h.setEntidad(entidad);
@@ -207,7 +207,7 @@ public class DatosIniciales implements CommandLineRunner {    // se ejecuta al a
         historial.save(h);
     }
 
-    /** Carga clientes, requerimientos, propuestas y dos obras para probar el sistema. */
+    /** Carga clientes, requerimientos, propuestas y dos obras para probar el sistema. (RF-03 a RF-15) */
     private void crearDatosDeEjemplo() {
         // Usuarios creados antes, usados como responsables
         Usuario jefe = usuarios.findByUsername("jefe").orElse(null);

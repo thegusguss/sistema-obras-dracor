@@ -10,12 +10,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.mock.web.MockMultipartFile;
 
-/** RNF-11: tipos y tamano de archivo permitidos; sin acceso fuera de la carpeta de archivos. */
+/** RF-07, RF-14 y RNF-11: tipos y tamano de archivo permitidos; sin acceso fuera de la carpeta de archivos. */
 class AlmacenArchivosTest {
 
     @TempDir
     Path carpeta;
 
+    // RF-07: el archivo se guarda con un nombre que genera el sistema
     @Test
     void guardaUnPdfConUnNombreGeneradoPorElSistema() {
         AlmacenArchivos almacen = new AlmacenArchivos(carpeta.toString());
@@ -26,6 +27,7 @@ class AlmacenArchivosTest {
         assertTrue(Files.exists(carpeta.resolve(g.guardado)));
     }
 
+    // RF-07/RF-14: solo se aceptan extensiones permitidas
     @Test
     void rechazaExtensionesNoPermitidas() {
         AlmacenArchivos almacen = new AlmacenArchivos(carpeta.toString());
@@ -35,6 +37,7 @@ class AlmacenArchivosTest {
                 new MockMultipartFile("archivo", "script.exe", "application/octet-stream", new byte[]{1})));
     }
 
+    // RF-07/RF-14: limite de 10 MB por archivo
     @Test
     void rechazaArchivosDeMasDe10Mb() {
         AlmacenArchivos almacen = new AlmacenArchivos(carpeta.toString());
@@ -43,6 +46,7 @@ class AlmacenArchivosTest {
                 new MockMultipartFile("archivo", "foto.jpg", "image/jpeg", grande)));
     }
 
+    // Seguridad: no se puede leer fuera de la carpeta uploads
     @Test
     void noPermiteLeerArchivosFueraDeLaCarpeta() {
         AlmacenArchivos almacen = new AlmacenArchivos(carpeta.resolve("uploads").toString());

@@ -21,7 +21,7 @@ public class HistorialService {
     }
 
     /**
-     * Guarda un registro de auditoria.
+     * Guarda un registro de auditoria. (RF-15)
      * Lo llaman los demas servicios cada vez que crean o modifican algo.
      */
     @Transactional
@@ -38,13 +38,13 @@ public class HistorialService {
         repo.save(h);                              // inserta en la BD
     }
 
-    // Historial de una obra concreta (pestana de la obra)
+    // Historial de una obra concreta (pestana de la obra) (RF-15)
     @Transactional(readOnly = true)
     public List<HistorialActualizacion> deObra(Long obraId) {
         return repo.findByObraIdOrderByFechaHoraDescIdDesc(obraId);
     }
 
-    // Ultimos 200 cambios, con filtro opcional por entidad
+    // Ultimos 200 cambios, con filtro opcional por entidad (RF-15)
     @Transactional(readOnly = true)
     public List<HistorialActualizacion> ultimos(String entidad) {
         if (entidad == null || entidad.isBlank()) {

@@ -19,7 +19,7 @@ public class ClienteService {
         this.historial = historial;
     }
 
-    // Lista todos los clientes o filtra por razon social / RUC
+    // Lista todos los clientes o filtra por razon social / RUC (RF-03)
     @Transactional(readOnly = true)
     public List<Cliente> listar(String texto) {
         if (texto == null || texto.isBlank()) {
@@ -29,19 +29,19 @@ public class ClienteService {
         return repo.findByRazonSocialContainingIgnoreCaseOrRucContainingOrderByRazonSocialAsc(t, t);
     }
 
-    // Clientes activos (para combos de requerimientos y obras)
+    // Clientes activos (para combos de requerimientos y obras) (RF-03)
     @Transactional(readOnly = true)
     public List<Cliente> activos() {
         return repo.findByActivoTrueOrderByRazonSocialAsc();
     }
 
-    // Busca un cliente por id o lanza error si no existe
+    // Busca un cliente por id o lanza error si no existe (RF-03)
     @Transactional(readOnly = true)
     public Cliente obtener(Long id) {
         return repo.findById(id).orElseThrow(() -> new ReglaNegocioException("El cliente no existe."));
     }
 
-    /** Crea o modifica un cliente validando RUC unico de 11 digitos (RN-01). */
+    /** Crea o modifica un cliente validando RUC unico de 11 digitos (RN-01). (RF-03) */
     @Transactional
     public Cliente guardar(Cliente form) {
         boolean nuevo = form.getId() == null;                              // sin id = nuevo
@@ -83,7 +83,7 @@ public class ClienteService {
         return c;
     }
 
-    // RN-03: los clientes no se eliminan, se activan o desactivan
+    // RN-03: los clientes no se eliminan, se activan o desactivan (RF-03)
     @Transactional
     public void cambiarEstado(Long id) {
         Cliente c = obtener(id);
@@ -93,7 +93,7 @@ public class ClienteService {
                 "El cliente " + c.getRazonSocial() + (c.isActivo() ? " fue activado." : " fue desactivado."));
     }
 
-    // Convierte textos vacios en null y quita espacios sobrantes
+    // Convierte textos vacios en null y quita espacios sobrantes (RF-03)
     private String limpiar(String s) {
         return s == null || s.isBlank() ? null : s.trim();
     }

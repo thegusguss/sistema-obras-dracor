@@ -40,25 +40,25 @@ public class EvidenciaService {
         this.actual = actual;
     }
 
-    // Evidencias de una obra
+    // Evidencias de una obra (RF-14)
     @Transactional(readOnly = true)
     public List<Evidencia> deObra(Long obraId) {
         return repo.findByObraIdOrderByIdDesc(obraId);
     }
 
-    // Evidencias de una actividad
+    // Evidencias de una actividad (RF-14)
     @Transactional(readOnly = true)
     public List<Evidencia> deActividad(Long actividadId) {
         return repo.findByActividadIdOrderByIdDesc(actividadId);
     }
 
-    // Busca una evidencia por id o lanza error si no existe
+    // Busca una evidencia por id o lanza error si no existe (RF-14)
     @Transactional(readOnly = true)
     public Evidencia obtener(Long id) {
         return repo.findById(id).orElseThrow(() -> new ReglaNegocioException("La evidencia no existe."));
     }
 
-    /** Guarda el archivo y registra la evidencia ligada a la obra (y opcionalmente a actividad/incidencia). */
+    /** RF-14: guarda el archivo y registra la evidencia (obra y, si se indica, actividad o incidencia). */
     @Transactional
     public Evidencia subir(Long obraId, Long actividadId, Long incidenciaId, String descripcion, MultipartFile archivo) {
         Obra obra = obras.findById(obraId).orElseThrow(() -> new ReglaNegocioException("La obra no existe."));
@@ -103,7 +103,7 @@ public class EvidenciaService {
         return e;
     }
 
-    /** RN-17: las evidencias no se eliminan; se anulan indicando el motivo. */
+    /** RN-17: las evidencias no se eliminan; se anulan indicando el motivo. (RF-14) */
     @Transactional
     public void anular(Long id, String motivo) {
         if (motivo == null || motivo.isBlank()) {                      // motivo obligatorio
@@ -123,7 +123,7 @@ public class EvidenciaService {
                 "Se anuló la evidencia «" + e.getArchivoOriginal() + "». Motivo: " + e.getMotivoAnulacion());
     }
 
-    // Archivo fisico de la evidencia (para verlo o descargarlo)
+    // Archivo fisico de la evidencia (para verlo o descargarlo) (RF-14)
     public Resource recurso(Evidencia e) {
         return almacen.cargar(e.getArchivoGuardado());
     }
